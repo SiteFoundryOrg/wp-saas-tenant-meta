@@ -1,0 +1,8 @@
+
+
+mysql-run:
+	docker run --rm --name mysql-test \
+	-e MYSQL_ROOT_PASSWORD=pass \
+	-e MYSQL_ROOT_HOST=% \
+	-p 3306:3306 \
+	-d mysql:8 

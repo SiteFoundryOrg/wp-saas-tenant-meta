@@ -1,0 +1,32 @@
+# Local .terraform directories
+**/.terraform/
+
+# .tfstate files and backups
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Variable files that may contain sensitive data
+*.tfvars
+*.tfvars.json
+
+# Ignore override files used for local modifications
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Saved plan files
+*.tfplan*
+
+# CLI configuration files
+.terraformrc
+terraform.rc
+
+# Terraform lock file (if not intended for version control)
+# Note: HashiCorp recommends committing .terraform.lock.hcl to ensure consistent provider versions across environments.
+# If you choose to ignore it, uncomment the following line:
+# .terraform.lock.hcl
