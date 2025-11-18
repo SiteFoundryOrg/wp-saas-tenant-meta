@@ -25,6 +25,7 @@ locals {
     memory_limit   = var.memory_limit
     storage_size   = var.storage_size
     storage_class  = var.storage_class
+    existing_pvc_name = var.existing_pvc_name
     
     # Features
     enable_cache           = var.enable_cache

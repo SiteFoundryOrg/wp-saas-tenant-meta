@@ -104,37 +104,36 @@ variable "replica_count" {
 variable "cpu_request" {
   description = "CPU request (e.g., 100m, 1000m)"
   type        = string
-  default     = "100m"
 }
 
 variable "cpu_limit" {
   description = "CPU limit (e.g., 500m, 2000m)"
   type        = string
-  default     = "500m"
 }
 
 variable "memory_request" {
   description = "Memory request (e.g., 256Mi, 1Gi)"
   type        = string
-  default     = "256Mi"
 }
 
 variable "memory_limit" {
   description = "Memory limit (e.g., 1Gi, 4Gi)"
   type        = string
-  default     = "1Gi"
 }
 
 variable "storage_size" {
   description = "Persistent volume size (e.g., 10Gi, 50Gi)"
   type        = string
-  default     = "10Gi"
 }
 
 variable "storage_class" {
   description = "Storage class for persistent volume"
   type        = string
-  default     = "standard"
+}
+
+variable "existing_pvc_name" {
+  description = "Name of existing PVC to use (e.g., EFS PVC). If set, persistence will use this PVC instead of creating a new one."
+  type        = string
 }
 
 # ==========================================

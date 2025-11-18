@@ -265,33 +265,16 @@ secondaryIngress:
 
 ## @section Persistence Parameters
 persistence:
-  enabled: false
+  enabled: true
   storageClass: "${storage_class}"
   accessModes:
     - ReadWriteOnce
   size: ${storage_size}
   dataSource: {}
-  existingClaim: ""
+  existingClaim: "${existing_pvc_name}"
   selector: {}
   annotations: {}
-
-volumePermissions:
-  enabled: false
-  image:
-    registry: registry-1.docker.io
-    repository: bitnami/os-shell
-    tag: latest
-    digest: ""
-    pullPolicy: IfNotPresent
-    pullSecrets: []
-  resourcesPreset: "nano"
-  resources: {}
-  fips:
-    openssl: ""
-  containerSecurityContext:
-    seLinuxOptions: {}
-    runAsUser: 0
-
+ 
 ## @section Other Parameters
 serviceAccount:
   create: true

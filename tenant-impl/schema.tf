@@ -67,6 +67,11 @@ variable "storage_config" {
     bucket_name         = string
     db_type             = string # "shared" or "dedicated"
     
+    # EFS PV/PVC Configuration
+    efs_reclaim_policy     = optional(string, "Retain")
+    efs_encrypt_in_transit = optional(bool, true)
+    efs_availability_zones = optional(list(string), [])
+    
     # Shared DB Configuration
     shared_db_user_password = optional(string)
     shared_db_config = optional(object({
@@ -92,7 +97,7 @@ variable "storage_config" {
       tags                    = optional(map(string), {})
     }))
   })
-  description = "Storage related configuration (S3, MySQL)"
+  description = "Storage related configuration (S3, MySQL, EFS)"
   sensitive   = true
   
   validation {
