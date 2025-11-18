@@ -8,13 +8,13 @@ variable "namespace" {
   type        = string
 }
 
-variable "efs_file_system_id" {
-  description = "EFS File System ID (e.g., fs-1234567890abcdef0)"
+variable "efs_dns_name" {
+  description = "EFS File System DNS name (e.g., fs-1234567890abcdef0.efs.region.amazonaws.com)"
   type        = string
 }
 
-variable "efs_access_point_id" {
-  description = "EFS Access Point ID for this tenant"
+variable "efs_mount_path" {
+  description = "EFS mount path - should be the root directory path from the access point (e.g., /tenant-123)"
   type        = string
 }
 

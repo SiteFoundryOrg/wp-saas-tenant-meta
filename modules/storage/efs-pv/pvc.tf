@@ -32,6 +32,15 @@ resource "kubernetes_persistent_volume_claim" "efs_pvc" {
     }
   }
 
+  lifecycle {
+    # Ensure PVC is replaced when PV is replaced
+    # This is critical because PVC's volume_name directly references the PV
+    # When PV's NFS server or path changes, PVC must be replaced to rebind
+    replace_triggered_by = [
+      kubernetes_persistent_volume.efs_pv.id
+    ]
+  }
+
   depends_on = [
     kubernetes_persistent_volume.efs_pv,
   ]

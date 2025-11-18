@@ -1,13 +1,16 @@
 # EFS PV/PVC for Tenant
-# This creates a PersistentVolume and PersistentVolumeClaim using the EFS Access Point
+# This creates a PersistentVolume and PersistentVolumeClaim using NFS to mount EFS directly
+# (No EFS CSI driver required)
+# Create PV/PVC for the tenant using NFS to mount EFS
+locals {
+  pvc_name = "wordpress-efs-pvc-${var.tenant_config.tenant_id}"
 
-# Data: Get EFS file system information
-data "aws_efs_file_system" "main" {
-  provider       = aws.tw
-  creation_token = var.storage_config.efs_file_system_name
+  # EFS configuration - use NFS DNS name and mount to root (/)
+  # When using EFS Access Points with direct NFS mounting, mount to "/" and the
+  # access point will automatically enforce the root directory path
+  efs_mount_path = "/"
 }
 
-# Create PV/PVC for the tenant using the EFS Access Point
 module "tenant-efs-pv" {
   providers = {
     kubernetes = kubernetes
@@ -19,15 +22,15 @@ module "tenant-efs-pv" {
   tenant_id   = var.tenant_config.tenant_id
   namespace   = module.k8s_env.namespace_name
   
-  # EFS configuration - use the access point created in efs.tf
-  efs_file_system_id  = data.aws_efs_file_system.main.id
-  efs_access_point_id = module.tenant-efs.efs_access_point_id
+  
+  efs_dns_name   = module.tenant-efs.efs_dns_name
+  efs_mount_path = local.efs_mount_path
   
   # Storage configuration
   reclaim_policy      = var.storage_config.efs_reclaim_policy
   
   # PVC naming
-  pvc_name            = "wordpress-efs-pvc-${var.tenant_config.tenant_id}"
+  pvc_name            = local.pvc_name
   
   depends_on = [
     module.k8s_env,

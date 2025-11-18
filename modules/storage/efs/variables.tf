@@ -7,3 +7,8 @@ variable "tenant_id" {
   description = "The ID of the tenant"
   type        = string
 }
+
+variable "region" {
+  description = "AWS region where the EFS file system is located"
+  type        = string
+}

@@ -1,3 +1,7 @@
+locals {
+  root_directory_path = "/tenant-${var.tenant_id}"
+}
+
 data "aws_efs_file_system" "main" {
   creation_token = var.efs_file_system_name
   tags = { Name = var.efs_file_system_name }
@@ -10,6 +14,6 @@ resource "aws_efs_access_point" "main" {
     uid = 1000
   }
   root_directory {
-    path = "/tenant-${var.tenant_id}"
+    path = local.root_directory_path
   }
 }
