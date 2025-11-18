@@ -107,15 +107,27 @@ hostAliases:
     hostnames:
       - "status.localhost"
 extraVolumes:
-  - name: apache-bitnami-conf
-    emptyDir: {}
+  # PHP configuration directory (for php.ini) - mounted separately to allow writing
+  - name: php-persistent-config
+    persistentVolumeClaim:
+      claimName: "${existing_pvc_name}"
+  # Apache configuration directory - mounted separately to allow writing
+  - name: apache-persistent-config
+    persistentVolumeClaim:
+      claimName: "${existing_pvc_name}"
   - name: tmp
     emptyDir: {}
   - name: var-run
     emptyDir: {}
 extraVolumeMounts:
-  - name: apache-bitnami-conf
-    mountPath: /opt/bitnami/apache/conf/bitnami
+  # PHP configuration - allows writing to php.ini
+  - name: php-persistent-config
+    mountPath: /opt/bitnami/php/etc
+    subPath: php/etc
+  # Apache configuration - allows writing to Apache config files
+  - name: apache-persistent-config
+    mountPath: /opt/bitnami/apache/conf
+    subPath: apache/conf
   - name: tmp
     mountPath: /tmp
   - name: var-run
@@ -160,16 +172,16 @@ podSecurityContext:
   fsGroupChangePolicy: Always
   sysctls: []
   supplementalGroups: []
-  fsGroup: 1001
+  fsGroup: 1000
 
 containerSecurityContext:
   enabled: true
   seLinuxOptions: {}
-  runAsUser: 1001
-  runAsGroup: 1001
+  runAsUser: 1000
+  runAsGroup: 1000
   runAsNonRoot: true
   privileged: false
-  readOnlyRootFilesystem: true
+  readOnlyRootFilesystem: false
   allowPrivilegeEscalation: false
   capabilities:
     drop: ["ALL"]
@@ -241,7 +253,7 @@ service:
 
 ## Ingress Configuration
 ingress:
-  enabled: ${ingress_enabled}
+  enabled: false
   pathType: ImplementationSpecific
   apiVersion: ""
   ingressClassName: "${ingress_class_name}"
@@ -276,6 +288,8 @@ secondaryIngress:
   extraRules: []
 
 ## @section Persistence Parameters
+## Use chart's default persistence for WordPress data (wp-content, plugins, themes, uploads)
+## Additional volumes are mounted for PHP and Apache configs via extraVolumes
 persistence:
   enabled: true
   storageClass: "${storage_class}"
@@ -350,11 +364,11 @@ metrics:
   containerSecurityContext:
     enabled: true
     seLinuxOptions: {}
-    runAsUser: 1001
-    runAsGroup: 1001
+    runAsUser: 1000
+    runAsGroup: 1000
     runAsNonRoot: true
     privileged: false
-    readOnlyRootFilesystem: true
+    readOnlyRootFilesystem: false
     allowPrivilegeEscalation: false
     capabilities:
       drop: ["ALL"]
