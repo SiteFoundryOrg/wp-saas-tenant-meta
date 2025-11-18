@@ -106,8 +106,20 @@ hostAliases:
   - ip: "127.0.0.1"
     hostnames:
       - "status.localhost"
-extraVolumes: []
-extraVolumeMounts: []
+extraVolumes:
+  - name: apache-bitnami-conf
+    emptyDir: {}
+  - name: tmp
+    emptyDir: {}
+  - name: var-run
+    emptyDir: {}
+extraVolumeMounts:
+  - name: apache-bitnami-conf
+    mountPath: /opt/bitnami/apache/conf/bitnami
+  - name: tmp
+    mountPath: /tmp
+  - name: var-run
+    mountPath: /var/run
 sidecars: []
 initContainers: []
 podLabels:
@@ -268,7 +280,7 @@ persistence:
   enabled: true
   storageClass: "${storage_class}"
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   size: ${storage_size}
   dataSource: {}
   existingClaim: "${existing_pvc_name}"
