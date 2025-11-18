@@ -1,0 +1,125 @@
+# WordPress Helm Deployment Module
+# This module deploys WordPress using Helm with tenant-specific configuration
+
+terraform {
+  required_version = ">= 1.5.0"
+  
+  required_providers {
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.11"
+    }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.23"
+    }
+  }
+}
+
+locals {
+  # Render the values.yaml template with all tenant-specific variables
+  wordpress_values = templatefile("${path.module}/values.yaml.tpl", {
+    # Tenant Identification
+    tenant_id   = var.tenant_id
+    environment = var.environment
+    
+    # WordPress Configuration
+    wordpress_version           = var.wordpress_version
+    wordpress_admin_username    = var.wordpress_admin_username
+    wordpress_admin_password    = var.wordpress_admin_password
+    wordpress_admin_email       = var.wordpress_admin_email
+    wordpress_admin_first_name  = var.wordpress_admin_first_name
+    wordpress_admin_last_name   = var.wordpress_admin_last_name
+    wordpress_blog_name         = var.wordpress_blog_name
+    wordpress_scheme            = var.wordpress_scheme
+    
+    # Resource Limits (pre-calculated by control plane)
+    replica_count  = var.replica_count
+    cpu_request    = var.cpu_request
+    cpu_limit      = var.cpu_limit
+    memory_request = var.memory_request
+    memory_limit   = var.memory_limit
+    storage_size   = var.storage_size
+    storage_class  = var.storage_class
+    
+    # Features
+    enable_cache           = var.enable_cache
+    multisite_enabled      = var.multisite_enabled
+    multisite_host         = var.multisite_host
+    multisite_network_type = var.multisite_network_type
+    
+    # Networking
+    service_type        = var.service_type
+    ingress_enabled     = var.ingress_enabled
+    ingress_class_name  = var.ingress_class_name
+    primary_domain      = var.primary_domain
+    ingress_tls_enabled = var.ingress_tls_enabled
+    cert_manager_issuer = var.cert_manager_issuer
+    
+    # Database
+    db_host     = var.db_host
+    db_port     = var.db_port
+    db_username = var.db_username
+    db_password = var.db_password
+    db_name     = var.db_name
+    
+    # SMTP
+    smtp_host       = var.smtp_host
+    smtp_port       = var.smtp_port
+    smtp_user       = var.smtp_user
+    smtp_password   = var.smtp_password
+    smtp_protocol   = var.smtp_protocol
+    smtp_from_email = var.smtp_from_email
+    smtp_from_name  = var.smtp_from_name
+    
+    # Caching
+    memcached_enabled = var.memcached_enabled
+    cache_host        = var.cache_host
+    cache_port        = var.cache_port
+    
+    # HA & Scaling
+    pdb_enabled               = var.pdb_enabled
+    autoscaling_enabled       = var.autoscaling_enabled
+    autoscaling_min_replicas  = var.autoscaling_min_replicas
+    autoscaling_max_replicas  = var.autoscaling_max_replicas
+    autoscaling_target_cpu    = var.autoscaling_target_cpu
+    autoscaling_target_memory = var.autoscaling_target_memory
+    
+    # Monitoring
+    metrics_enabled         = var.metrics_enabled
+    service_monitor_enabled = var.service_monitor_enabled
+    network_policy_enabled  = var.network_policy_enabled
+  })
+}
+
+# Deploy WordPress using Helm
+resource "helm_release" "wordpress" {
+  name       = "wordpress-${var.tenant_id}"
+  repository = var.helm_repository
+  chart      = var.helm_chart
+  version    = var.helm_chart_version
+  namespace  = var.namespace
+  
+  values = [local.wordpress_values]
+  
+  # Helm release configuration
+  timeout         = var.helm_timeout
+  wait            = var.helm_wait
+  wait_for_jobs   = var.helm_wait_for_jobs
+  cleanup_on_fail = true
+  force_update    = false
+  
+  # Atomic ensures rollback on failure
+  atomic = var.helm_atomic
+  
+  # Additional Helm settings
+  max_history = 10
+  
+  # Lifecycle management
+  create_namespace = false  # Namespace should be created by k8s environment module
+  
+  depends_on = [
+    # Ensure namespace exists before deploying
+  ]
+}
+
