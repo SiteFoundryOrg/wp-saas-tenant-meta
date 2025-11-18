@@ -1,12 +1,4 @@
 
-
-# S3 Bucket Access
-module "bucket-access" {
-  source      = "../modules/iam/bucket-access"
-  bucket_name = var.storage_config.bucket_name
-  tenant_id   = var.tenant_config.tenant_id
-}
-
 # Shared MySQL Database
 module "mysql-shared-db" {
   count = local.is_shared ? 1 : 0
@@ -33,6 +25,7 @@ module "mysql-shared-user" {
 # Dedicated MySQL Database (RDS Instance)
 module "mysql-dedicated-db" {
   count = local.is_dedicated ? 1 : 0
+  
   providers = {
     aws = aws.tw
   }
@@ -54,4 +47,26 @@ module "mysql-dedicated-db" {
   storage_encrypted      = local.dedicated_config.storage_encrypted
   kms_key_id             = local.dedicated_config.kms_key_id
   tags                   = local.dedicated_config.tags
+}
+
+# ==========================================
+# Tenant Configuration Outputs
+# ==========================================
+# 結構化的 outputs，便於後續串接與維護
+
+# ------------------------------------------
+# 1. Database Connection (統一介面)
+# ------------------------------------------
+output "database" {
+  description = "Complete database connection information (works for both shared and dedicated)"
+  value = {
+    type     = var.storage_config.db_type
+    name     = local.db_name
+    host     = local.db_host
+    port     = local.db_port
+    endpoint = local.db_endpoint
+    username = local.db_username
+    password = local.db_password
+  }
+  sensitive = true
 }
