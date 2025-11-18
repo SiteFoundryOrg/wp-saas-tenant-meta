@@ -19,6 +19,10 @@ terraform {
       source  = "hashicorp/random"
       version = "~> 3.6"
     }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.11"
+    }
   }
 
   backend "s3" {
@@ -49,4 +53,10 @@ provider "mysql" {
 
 provider "kubernetes" {
   config_path = var.provider_config.kube_config_path
+}
+
+provider "helm" {
+  kubernetes {
+    config_path = var.provider_config.kube_config_path
+  }
 }

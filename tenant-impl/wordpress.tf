@@ -1,10 +1,16 @@
 module "wordpress_small" {
+
+  providers = {
+    kubernetes = kubernetes
+    helm = helm
+  }
   source = "../modules/wordpress"
   
   # Tenant Identification
   tenant_id   = module.k8s_env.tenant_id
-  environment = module.k8s_env.environment
   namespace   = module.k8s_env.namespace_name
+  environment = var.tenant_config.environment
+  
   
   # WordPress Configuration
   wordpress_version        = "latest"
@@ -15,18 +21,21 @@ module "wordpress_small" {
   wordpress_scheme         = "https"
   
   # Resource Limits (calculated by control plane)
+  # Note: Must be within K8s LimitRange constraints
   replica_count  = 1
-  cpu_request    = module.k8s_env.resource_limits.cpu_request
-  cpu_limit      = module.k8s_env.resource_limits.cpu_limit
-  memory_request = module.k8s_env.resource_limits.memory_request
-  memory_limit   = module.k8s_env.resource_limits.memory_limit
-  storage_size   = module.k8s_env.resource_limits.storage
-  storage_class  = module.k8s_env.resource_limits.storage_class
+  cpu_request    = "100m"
+  cpu_limit      = "500m"   # Within container_max_cpu (1000m)
+  memory_request = "256Mi"
+  memory_limit   = "1Gi"    # Within container_max_memory (2Gi)
+  storage_size   = "10Gi"
+  storage_class  = ""       # Use default StorageClass
   
   # Features (calculated by control plane)
-  enable_cache      = false
-  multisite_enabled = false
-  memcached_enabled = false
+  enable_cache           = false
+  multisite_enabled      = false
+  multisite_host         = ""
+  multisite_network_type = "subdomain"
+  memcached_enabled      = false
   
   # Networking
   service_type        = "ClusterIP"
@@ -43,9 +52,26 @@ module "wordpress_small" {
   db_password = local.db_password
   db_name     = local.db_name
   
+  # SMTP Configuration (optional)
+  smtp_host       = ""
+  smtp_port       = "587"
+  smtp_user       = ""
+  smtp_password   = ""
+  smtp_protocol   = "tls"
+  smtp_from_email = ""
+  smtp_from_name  = ""
+  
+  # Caching
+  cache_host = "localhost"
+  cache_port = 11211
+  
   # HA & Scaling (disabled for small config)
-  pdb_enabled         = false
-  autoscaling_enabled = false
+  pdb_enabled               = false
+  autoscaling_enabled       = false
+  autoscaling_min_replicas  = 1
+  autoscaling_max_replicas  = 1
+  autoscaling_target_cpu    = 80
+  autoscaling_target_memory = 80
   
   # Monitoring (minimal for small config)
   metrics_enabled         = false

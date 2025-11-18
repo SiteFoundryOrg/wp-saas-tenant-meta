@@ -1,21 +1,5 @@
 # WordPress Helm Deployment Module
 # This module deploys WordPress using Helm with tenant-specific configuration
-
-terraform {
-  required_version = ">= 1.5.0"
-  
-  required_providers {
-    helm = {
-      source  = "hashicorp/helm"
-      version = "~> 2.11"
-    }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.23"
-    }
-  }
-}
-
 locals {
   # Render the values.yaml template with all tenant-specific variables
   wordpress_values = templatefile("${path.module}/values.yaml.tpl", {

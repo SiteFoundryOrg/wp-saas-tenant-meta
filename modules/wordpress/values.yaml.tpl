@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: APACHE-2.0
 
 ## WordPress Helm Chart - Templated for Multi-Tenant SaaS
-## Template Variables are marked with ${variable_name} syntax
+## Template Variables are marked with dollar-sign-brace syntax
 ## Control plane should render this template with tenant-specific values
 
 ## @section Global parameters
@@ -20,7 +20,7 @@ global:
 ## @section Common parameters
 kubeVersion: ""
 nameOverride: ""
-fullnameOverride: "${tenant_id}"
+fullnameOverride: "wordpress"
 commonLabels:
   tenant-id: "${tenant_id}"
   environment: "${environment}"
@@ -167,8 +167,10 @@ containerSecurityContext:
 ## Probes
 livenessProbe:
   enabled: true
-  tcpSocket:
+  httpGet:
+    path: /wp-login.php
     port: http
+    scheme: HTTP
   initialDelaySeconds: 120
   periodSeconds: 10
   timeoutSeconds: 5
@@ -179,8 +181,8 @@ readinessProbe:
   enabled: true
   httpGet:
     path: /wp-login.php
-    port: '{{ .Values.wordpressScheme }}'
-    scheme: '{{ .Values.wordpressScheme | upper }}'
+    port: http
+    scheme: HTTP
     httpHeaders: []
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -192,8 +194,8 @@ startupProbe:
   enabled: false
   httpGet:
     path: /wp-login.php
-    port: '{{ .Values.wordpressScheme }}'
-    scheme: '{{ .Values.wordpressScheme | upper }}'
+    port: http
+    scheme: HTTP
     httpHeaders: []
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -263,7 +265,7 @@ secondaryIngress:
 
 ## @section Persistence Parameters
 persistence:
-  enabled: true
+  enabled: false
   storageClass: "${storage_class}"
   accessModes:
     - ReadWriteOnce
