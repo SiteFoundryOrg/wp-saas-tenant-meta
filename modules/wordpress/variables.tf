@@ -136,6 +136,12 @@ variable "existing_pvc_name" {
   type        = string
 }
 
+variable "efs_access_point_id" {
+  description = "EFS Access Point ID - included in Helm values to trigger update when access point changes"
+  type        = string
+  default     = ""
+}
+
 # ==========================================
 # Feature Flags
 # ==========================================

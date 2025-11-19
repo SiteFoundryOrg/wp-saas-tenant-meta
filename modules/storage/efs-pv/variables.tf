@@ -18,6 +18,12 @@ variable "efs_mount_path" {
   type        = string
 }
 
+variable "efs_access_point_id" {
+  description = "EFS Access Point ID - used to trigger PV replacement when access point changes"
+  type        = string
+  default     = ""
+}
+
 variable "storage_class_name" {
   description = "Name of the storage class (use empty string for default, or custom class name)"
   type        = string

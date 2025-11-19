@@ -26,6 +26,7 @@ locals {
     storage_size   = var.storage_size
     storage_class  = var.storage_class
     existing_pvc_name = var.existing_pvc_name
+    efs_access_point_id = var.efs_access_point_id
     
     # Features
     enable_cache           = var.enable_cache
@@ -106,5 +107,12 @@ resource "helm_release" "wordpress" {
   depends_on = [
     # Ensure namespace exists before deploying
   ]
+
+  lifecycle {
+    # Note: replace_triggered_by cannot use variables, only resource references
+    # To trigger replacement when PVC changes, we need to pass the PVC resource reference
+    # For now, we rely on Helm values changes (e.g., existing_pvc_name) to trigger updates
+    # The PVC name change in values will cause Helm to update the deployment
+  }
 }
 

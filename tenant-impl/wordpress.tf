@@ -30,6 +30,7 @@ module "wordpress_small" {
   storage_size   = module.tenant-efs-pv.storage_size
   storage_class  = module.tenant-efs-pv.storage_class_name
   existing_pvc_name = module.tenant-efs-pv.pvc_name
+  efs_access_point_id = module.tenant-efs.efs_access_point_id
   
   # Features (calculated by control plane)
   enable_cache           = false

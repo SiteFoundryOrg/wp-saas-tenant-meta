@@ -115,22 +115,27 @@ extraVolumes:
   - name: apache-persistent-config
     persistentVolumeClaim:
       claimName: "${existing_pvc_name}"
-  - name: tmp
+  # tmp volume is used for php.ini and Apache config files
+  # - name: php-empty-dir
+  #   emptyDir: {}
+  # - name: apache-empty-dir
+  #   emptyDir: {}
+  - name: tmp-empty-dir
     emptyDir: {}
-  - name: var-run
+  - name: var-run-empty-dir
     emptyDir: {}
 extraVolumeMounts:
   # PHP configuration - allows writing to php.ini
-  - name: php-persistent-config
+  - name: php-persistent-config #php-empty-dir
     mountPath: /opt/bitnami/php/etc
     subPath: php/etc
   # Apache configuration - allows writing to Apache config files
-  - name: apache-persistent-config
-    mountPath: /opt/bitnami/apache/conf
-    subPath: apache/conf
-  - name: tmp
+  # - name: apache-persistent-config #apache-empty-dir
+  #   mountPath: /opt/bitnami/apache/conf
+  #   subPath: apache/conf
+  - name: tmp-empty-dir
     mountPath: /tmp
-  - name: var-run
+  - name: var-run-empty-dir
     mountPath: /var/run
 sidecars: []
 initContainers: []
@@ -168,7 +173,7 @@ extraContainerPorts: []
 
 ## Security Context
 podSecurityContext:
-  enabled: true
+  enabled: true  # Enable to ensure fsGroup is applied (directory already has correct ownership from init job)
   fsGroupChangePolicy: Always
   sysctls: []
   supplementalGroups: []
@@ -299,7 +304,8 @@ persistence:
   dataSource: {}
   existingClaim: "${existing_pvc_name}"
   selector: {}
-  annotations: {}
+  annotations:
+    efs-access-point-id: "${efs_access_point_id}"
  
 ## @section Other Parameters
 serviceAccount:
