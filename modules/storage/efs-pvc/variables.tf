@@ -8,22 +8,6 @@ variable "namespace" {
   type        = string
 }
 
-variable "efs_dns_name" {
-  description = "EFS File System DNS name (e.g., fs-1234567890abcdef0.efs.region.amazonaws.com)"
-  type        = string
-}
-
-variable "efs_mount_path" {
-  description = "EFS mount path - should be the root directory path from the access point (e.g., /tenant-123)"
-  type        = string
-}
-
-variable "efs_access_point_id" {
-  description = "EFS Access Point ID - used to trigger PV replacement when access point changes"
-  type        = string
-  default     = ""
-}
-
 variable "storage_class_name" {
   description = "Name of the storage class (use empty string for default, or custom class name)"
   type        = string
@@ -41,13 +25,14 @@ variable "reclaim_policy" {
   }
 }
 
-variable "pvc_name" {
-  description = "Name for the PersistentVolumeClaim"
-  type        = string
-}
-
 variable "pvc_annotations" {
   description = "Annotations for the PVC"
   type        = map(string)
   default     = {}
+}
+
+variable "storage_size" {
+  description = "Storage size requested by the PVC (nominal value for EFS, actual storage is elastic)"
+  type        = string
+  default     = "1Gi"
 }
