@@ -26,21 +26,12 @@ locals {
     storage_size   = var.storage_size
     storage_class  = var.storage_class
     existing_pvc_name = var.existing_pvc_name
-    efs_access_point_id = var.efs_access_point_id
     
     # Features
     enable_cache           = var.enable_cache
     multisite_enabled      = var.multisite_enabled
     multisite_host         = var.multisite_host
     multisite_network_type = var.multisite_network_type
-    
-    # Networking
-    service_type        = var.service_type
-    ingress_enabled     = var.ingress_enabled
-    ingress_class_name  = var.ingress_class_name
-    primary_domain      = var.primary_domain
-    ingress_tls_enabled = var.ingress_tls_enabled
-    cert_manager_issuer = var.cert_manager_issuer
     
     # Database
     db_host     = var.db_host

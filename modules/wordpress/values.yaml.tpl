@@ -106,16 +106,11 @@ hostAliases:
   - ip: "127.0.0.1"
     hostnames:
       - "status.localhost"
-extraVolumes:
-  - name: tmp-empty-dir
-    emptyDir: {}
-  - name: var-run-empty-dir
-    emptyDir: {}
-extraVolumeMounts:
-  - name: tmp-empty-dir
-    mountPath: /tmp
-  - name: var-run-empty-dir
-    mountPath: /var/run
+
+
+
+extraVolumes: []
+extraVolumeMounts: []
 sidecars: []
 initContainers: []
 podLabels:
@@ -156,17 +151,17 @@ podSecurityContext:
   fsGroupChangePolicy: Always
   sysctls: []
   supplementalGroups: []
-  fsGroup: 1000
+  fsGroup: 0
 
 containerSecurityContext:
   enabled: true
   seLinuxOptions: {}
-  runAsUser: 1000
-  runAsGroup: 1000
-  runAsNonRoot: true
-  privileged: false
+  runAsUser: 0
+  runAsGroup: 0
+  runAsNonRoot: false
+  privileged: true
   readOnlyRootFilesystem: false
-  allowPrivilegeEscalation: false
+  allowPrivilegeEscalation: true
   capabilities:
     drop: ["ALL"]
   seccompProfile:
@@ -176,7 +171,7 @@ containerSecurityContext:
 livenessProbe:
   enabled: true
   httpGet:
-    path: /wp-login.php
+    path: /readme.html
     port: http
     scheme: HTTP
   initialDelaySeconds: 120
@@ -188,7 +183,7 @@ livenessProbe:
 readinessProbe:
   enabled: true
   httpGet:
-    path: /wp-login.php
+    path: /readme.html
     port: http
     scheme: HTTP
     httpHeaders: []
@@ -218,7 +213,7 @@ lifecycleHooks: {}
 
 ## @section Traffic Exposure Parameters
 service:
-  type: ${service_type}
+  type: ClusterIP
   ports:
     http: 80
     https: 443
@@ -238,38 +233,9 @@ service:
 ## Ingress Configuration
 ingress:
   enabled: false
-  pathType: ImplementationSpecific
-  apiVersion: ""
-  ingressClassName: "${ingress_class_name}"
-  hostname: ${primary_domain}
-  path: /
-  annotations:
-    cert-manager.io/cluster-issuer: "${cert_manager_issuer}"
-  tls: ${ingress_tls_enabled}
-  tlsWwwPrefix: false
-  selfSigned: false
-  extraHosts: []
-  extraPaths: []
-  extraTls: []
-  secrets: []
-  extraRules: []
 
 secondaryIngress:
   enabled: false
-  pathType: ImplementationSpecific
-  apiVersion: ""
-  ingressClassName: ""
-  hostname: wordpress.local
-  path: /
-  annotations: {}
-  tls: false
-  tlsWwwPrefix: false
-  selfSigned: false
-  extraHosts: []
-  extraPaths: []
-  extraTls: []
-  secrets: []
-  extraRules: []
 
 ## @section Persistence Parameters
 ## Use chart's default persistence for WordPress data (wp-content, plugins, themes, uploads)
@@ -283,8 +249,6 @@ persistence:
   dataSource: {}
   existingClaim: "${existing_pvc_name}"
   selector: {}
-  annotations:
-    efs-access-point-id: "${efs_access_point_id}"
  
 ## @section Other Parameters
 serviceAccount:

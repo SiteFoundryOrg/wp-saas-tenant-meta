@@ -78,7 +78,7 @@ variable "wordpress_blog_name" {
 variable "wordpress_scheme" {
   description = "WordPress URL scheme (http or https)"
   type        = string
-  default     = "https"
+  default     = "http"
   
   validation {
     condition     = contains(["http", "https"], var.wordpress_scheme)
@@ -136,12 +136,6 @@ variable "existing_pvc_name" {
   type        = string
 }
 
-variable "efs_access_point_id" {
-  description = "EFS Access Point ID - included in Helm values to trigger update when access point changes"
-  type        = string
-  default     = ""
-}
-
 # ==========================================
 # Feature Flags
 # ==========================================
@@ -175,49 +169,6 @@ variable "multisite_network_type" {
   }
 }
 
-# ==========================================
-# Networking
-# ==========================================
-
-variable "service_type" {
-  description = "Kubernetes service type"
-  type        = string
-  default     = "ClusterIP"
-  
-  validation {
-    condition     = contains(["ClusterIP", "NodePort", "LoadBalancer"], var.service_type)
-    error_message = "service_type must be one of: ClusterIP, NodePort, LoadBalancer"
-  }
-}
-
-variable "ingress_enabled" {
-  description = "Enable Ingress resource"
-  type        = bool
-  default     = true
-}
-
-variable "ingress_class_name" {
-  description = "Ingress class name"
-  type        = string
-  default     = "nginx"
-}
-
-variable "primary_domain" {
-  description = "Primary domain/hostname for the WordPress site"
-  type        = string
-}
-
-variable "ingress_tls_enabled" {
-  description = "Enable TLS/SSL for Ingress"
-  type        = bool
-  default     = true
-}
-
-variable "cert_manager_issuer" {
-  description = "cert-manager ClusterIssuer name for SSL certificates"
-  type        = string
-  default     = "letsencrypt-prod"
-}
 
 # ==========================================
 # Database Configuration

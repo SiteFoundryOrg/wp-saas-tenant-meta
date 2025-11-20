@@ -25,16 +25,6 @@ output "chart_version" {
   value       = helm_release.wordpress.chart
 }
 
-output "wordpress_url" {
-  description = "WordPress site URL"
-  value       = "${var.wordpress_scheme}://${var.primary_domain}"
-}
-
-output "wordpress_admin_url" {
-  description = "WordPress admin URL"
-  value       = "${var.wordpress_scheme}://${var.primary_domain}/wp-admin"
-}
-
 output "tenant_id" {
   description = "Tenant ID"
   value       = var.tenant_id
