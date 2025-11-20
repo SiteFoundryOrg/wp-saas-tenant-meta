@@ -13,6 +13,7 @@ resource "kubernetes_namespace" "tenant" {
 
 # 2. Resource Quota - 資源配額限制
 resource "kubernetes_resource_quota" "tenant" {
+  depends_on = [ kubernetes_namespace.tenant ]
   metadata {
     name      = "${var.tenant_id}-quota"
     namespace = local.namespace_name
@@ -47,6 +48,7 @@ resource "kubernetes_resource_quota" "tenant" {
 
 # 3. Limit Range - 預設和邊界資源限制
 resource "kubernetes_limit_range" "tenant" {
+  depends_on = [ kubernetes_namespace.tenant ]
   metadata {
     name      = "${var.tenant_id}-limits"
     namespace = local.namespace_name
@@ -125,6 +127,7 @@ resource "kubernetes_limit_range" "tenant" {
 
 # 4. Network Policy - 網路隔離
 resource "kubernetes_network_policy" "deny_all_ingress" {
+  depends_on = [ kubernetes_namespace.tenant ]
   count = var.enable_network_policy ? 1 : 0
 
   metadata {
@@ -142,6 +145,7 @@ resource "kubernetes_network_policy" "deny_all_ingress" {
 }
 
 resource "kubernetes_network_policy" "allow_same_namespace" {
+  depends_on = [ kubernetes_namespace.tenant ]
   count = var.enable_network_policy ? 1 : 0
 
   metadata {
@@ -170,6 +174,7 @@ resource "kubernetes_network_policy" "allow_same_namespace" {
 }
 
 resource "kubernetes_network_policy" "allow_dns" {
+  depends_on = [ kubernetes_namespace.tenant ]
   count = var.enable_network_policy ? 1 : 0
 
   metadata {
@@ -206,6 +211,7 @@ resource "kubernetes_network_policy" "allow_dns" {
 }
 
 resource "kubernetes_network_policy" "allow_ingress_controller" {
+  depends_on = [ kubernetes_namespace.tenant ]
   count = var.enable_network_policy && var.allow_ingress ? 1 : 0
 
   metadata {
@@ -233,6 +239,7 @@ resource "kubernetes_network_policy" "allow_ingress_controller" {
 
 # 5. Service Account - 租戶專用的 SA
 resource "kubernetes_service_account" "tenant" {
+  depends_on = [ kubernetes_namespace.tenant ]
   metadata {
     name      = "${var.tenant_id}-sa"
     namespace = local.namespace_name
@@ -247,6 +254,7 @@ resource "kubernetes_service_account" "tenant" {
 
 # 6. Role - 定義租戶在其 namespace 內的權限
 resource "kubernetes_role" "tenant" {
+  depends_on = [ kubernetes_namespace.tenant ]
   metadata {
     name      = "${var.tenant_id}-role"
     namespace = local.namespace_name
@@ -274,6 +282,7 @@ resource "kubernetes_role" "tenant" {
 
 # 7. RoleBinding - 綁定 SA 和 Role
 resource "kubernetes_role_binding" "tenant" {
+  depends_on = [ kubernetes_namespace.tenant ]
   metadata {
     name      = "${var.tenant_id}-rolebinding"
     namespace = local.namespace_name
@@ -294,6 +303,7 @@ resource "kubernetes_role_binding" "tenant" {
 
 # 8. Pod Security - 設定 Pod Security Admission
 resource "kubernetes_labels" "pod_security" {
+  depends_on = [ kubernetes_namespace.tenant ]
   api_version = "v1"
   kind        = "Namespace"
   
@@ -310,6 +320,7 @@ resource "kubernetes_labels" "pod_security" {
 
 # 9. Priority Class (可選) - 為不同 tier 設定優先級
 resource "kubernetes_priority_class" "tenant" {
+  depends_on = [ kubernetes_namespace.tenant ]
   count = var.create_priority_class ? 1 : 0
 
   metadata {
