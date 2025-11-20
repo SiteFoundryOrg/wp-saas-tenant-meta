@@ -21,7 +21,7 @@ module "wordpress_small" {
   
   # Resource Limits (calculated by control plane)
   # Note: Must be within K8s LimitRange constraints
-  replica_count  = 1
+  replica_count  = 2
   cpu_request    = "100m"
   cpu_limit      = "500m"   # Within container_max_cpu (1000m)
   memory_request = "256Mi"
@@ -60,8 +60,8 @@ module "wordpress_small" {
   # HA & Scaling (disabled for small config)
   pdb_enabled               = false
   autoscaling_enabled       = false
-  autoscaling_min_replicas  = 1
-  autoscaling_max_replicas  = 1
+  autoscaling_min_replicas  = 2
+  autoscaling_max_replicas  = 3
   autoscaling_target_cpu    = 80
   autoscaling_target_memory = 80
   

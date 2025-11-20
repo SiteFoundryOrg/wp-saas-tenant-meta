@@ -9,3 +9,7 @@ mysql-run:
 
 apply:
 	terraform -chdir=tenant-impl apply -var-file=example.tfvars
+
+
+destroy:
+	terraform -chdir=tenant-impl destroy -var-file=example.tfvars
