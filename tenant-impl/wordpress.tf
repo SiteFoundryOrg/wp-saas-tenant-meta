@@ -18,7 +18,6 @@ module "wordpress_small" {
   wordpress_admin_password = "ChangeMe123!"  # Use random_password in production
   wordpress_admin_email    = "admin@small-site.com"
   wordpress_blog_name      = "Small WordPress Site"
-  wordpress_scheme         = "https"
   
   # Resource Limits (calculated by control plane)
   # Note: Must be within K8s LimitRange constraints
@@ -37,14 +36,6 @@ module "wordpress_small" {
   multisite_host         = ""
   multisite_network_type = "subdomain"
   memcached_enabled      = false
-  
-  # Networking
-  service_type        = "ClusterIP"
-  ingress_enabled     = true
-  ingress_class_name  = "nginx"
-  primary_domain      = "small-site.wp-saas.tw"
-  ingress_tls_enabled = true
-  cert_manager_issuer = "letsencrypt-prod"
   
   # Database
   db_host     = local.db_host
