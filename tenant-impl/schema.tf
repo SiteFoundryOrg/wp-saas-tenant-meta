@@ -133,3 +133,11 @@ variable "provider_config" {
   description = "Provider connection configuration"
   sensitive   = true
 }
+
+# Routing Configuration
+variable "routing_config" {
+  type = object({
+    domain = string
+  })
+  description = "Routing configuration"
+}

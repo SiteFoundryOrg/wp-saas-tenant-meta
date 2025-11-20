@@ -93,7 +93,7 @@ variable "wordpress_scheme" {
 variable "replica_count" {
   description = "Number of WordPress pod replicas"
   type        = number
-  default     = 1
+  default     = 2
   
   validation {
     condition     = var.replica_count >= 1 && var.replica_count <= 10
@@ -294,7 +294,7 @@ variable "autoscaling_enabled" {
 variable "autoscaling_min_replicas" {
   description = "Minimum number of replicas for HPA"
   type        = number
-  default     = 1
+  default     = 2
 }
 
 variable "autoscaling_max_replicas" {
