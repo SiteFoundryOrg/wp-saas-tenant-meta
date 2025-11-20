@@ -6,3 +6,6 @@ mysql-run:
 	-e MYSQL_ROOT_HOST=% \
 	-p 3306:3306 \
 	-d mysql:8 
+
+apply:
+	terraform -chdir=tenant-impl apply -var-file=example.tfvars

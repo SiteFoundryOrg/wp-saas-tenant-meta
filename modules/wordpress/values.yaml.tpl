@@ -107,32 +107,11 @@ hostAliases:
     hostnames:
       - "status.localhost"
 extraVolumes:
-  # PHP configuration directory (for php.ini) - mounted separately to allow writing
-  - name: php-persistent-config
-    persistentVolumeClaim:
-      claimName: "${existing_pvc_name}"
-  # Apache configuration directory - mounted separately to allow writing
-  - name: apache-persistent-config
-    persistentVolumeClaim:
-      claimName: "${existing_pvc_name}"
-  # tmp volume is used for php.ini and Apache config files
-  # - name: php-empty-dir
-  #   emptyDir: {}
-  # - name: apache-empty-dir
-  #   emptyDir: {}
   - name: tmp-empty-dir
     emptyDir: {}
   - name: var-run-empty-dir
     emptyDir: {}
 extraVolumeMounts:
-  # PHP configuration - allows writing to php.ini
-  - name: php-persistent-config #php-empty-dir
-    mountPath: /opt/bitnami/php/etc
-    subPath: php/etc
-  # Apache configuration - allows writing to Apache config files
-  # - name: apache-persistent-config #apache-empty-dir
-  #   mountPath: /opt/bitnami/apache/conf
-  #   subPath: apache/conf
   - name: tmp-empty-dir
     mountPath: /tmp
   - name: var-run-empty-dir
