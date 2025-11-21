@@ -110,14 +110,6 @@ hostAliases:
       - "status.localhost"
 
 
-
-# extraVolumes: 
-#   - name: uploads
-#     emptyDir: {}
-# extraVolumeMounts:
-#   - name: uploads
-#     mountPath: /bitnami/wordpress/wp-content/uploads
-#     readOnly: true # force user to upload via S3 bucket instead of local filesystem
 sidecars:
   - name: wordpress-sidecar
     image: bitnami/wordpress:${wordpress_version}
@@ -129,9 +121,20 @@ sidecars:
     env:
       - name: PLUGIN_NAMES
         value: ${plugin_names}
+      - name: WORDPRESS_DATABASE_HOST
+        value: "${db_host}"
+      - name: WORDPRESS_DATABASE_PORT_NUMBER
+        value: "${db_port}"
+      - name: WORDPRESS_DATABASE_USER
+        value: "${db_username}"
+      - name: WORDPRESS_DATABASE_PASSWORD
+        value: "${db_password}"
+      - name: WORDPRESS_DATABASE_NAME
+        value: "${db_name}"
     command: ["/bin/sh", "-c"]
     args:
       - |
+        
         while true; do
           # make sure wp is ok
           curl http://localhost:8080/readme.html > /dev/null 2>&1
@@ -139,10 +142,30 @@ sidecars:
               sleep 10
               continue
           fi
-          echo "WordPress is running"
-          echo "Installing plugins..."
-          wp plugin install $PLUGIN_NAMES --activate --allow-root || true
-          # make sure uploads are read only
+
+          # # Move EFS config to bitnami set config path
+          # cp /bitnami/wordpress/wp-config.php /opt/bitnami/wordpress/wp-config.php
+          # echo "WordPress is running"
+          # echo "Installing plugins..."
+          # plugins=($PLUGIN_NAMES)
+          # for plugin in "$${plugins[@]}"; do
+          #   echo "Installing $$plugin..."
+          #   wp plugin install "$$plugin" --activate --allow-root || echo "Skipping $$plugin"
+          # done
+          # # Copy plugins from symlink path to persistent storage path
+          # echo "Copying plugins to persistent storage..."
+          # if [ -d /opt/bitnami/wordpress/wp-content/plugins ]; then
+          #   for plugin_dir in /opt/bitnami/wordpress/wp-content/plugins/*/; do
+          #     if [ -d "$plugin_dir" ]; then
+          #       plugin_name=$(basename "$plugin_dir")
+          #       if [ ! -d "/bitnami/wordpress/wp-content/plugins/$plugin_name" ]; then
+          #         echo "Copying $plugin_name to persistent storage..."
+          #         cp -r "$plugin_dir" /bitnami/wordpress/wp-content/plugins/ || true
+          #       fi
+          #     fi
+          #   done
+          # fi
+          # # make sure uploads are read only
           echo "Making uploads read only..."
           chmod 444 /bitnami/wordpress/wp-content/uploads || true
           echo "Uploads are now read only"
@@ -430,4 +453,7 @@ memcached:
 externalCache:
   host: ${cache_host}
   port: ${cache_port}
+
+
+
 

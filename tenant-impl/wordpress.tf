@@ -24,7 +24,7 @@ module "wordpress_small" {
   
   # Resource Limits (calculated by control plane)
   # Note: Must be within K8s LimitRange constraints
-  replica_count  = 2
+  replica_count  = 1
   cpu_request    = "100m"
   cpu_limit      = "500m"   # Within container_max_cpu (1000m)
   memory_request = "256Mi"

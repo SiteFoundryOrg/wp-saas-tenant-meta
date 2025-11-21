@@ -1,7 +1,10 @@
 # WordPress Helm Deployment Module
 # This module deploys WordPress using Helm with tenant-specific configuration
+
+
 locals {
-  buildin_plugin_names = "amazon-s3-and-cloudfront, w3-total-cache"
+  release_name = "wordpress-${var.tenant_id}"
+  buildin_plugin_names = "amazon-s3-and-cloudfront w3-total-cache"
   # Render the values.yaml template with all tenant-specific variables
   wordpress_values = templatefile("${path.module}/values.yaml.tpl", {
     # Tenant Identification
@@ -74,11 +77,13 @@ locals {
     # Plugin Installation
     plugin_names = local.buildin_plugin_names
   })
+
+  values_hash = sha256(local.wordpress_values)
 }
 
 # Deploy WordPress using Helm
 resource "helm_release" "wordpress" {
-  name       = "wordpress-${var.tenant_id}"
+  name       = local.release_name
   repository = var.helm_repository
   chart      = var.helm_chart
   version    = var.helm_chart_version
@@ -91,7 +96,7 @@ resource "helm_release" "wordpress" {
   wait            = var.helm_wait
   wait_for_jobs   = var.helm_wait_for_jobs
   cleanup_on_fail = true
-  force_update    = false
+  force_update    = true
   
   # Atomic ensures rollback on failure
   atomic = var.helm_atomic
@@ -101,30 +106,4 @@ resource "helm_release" "wordpress" {
   
   # Lifecycle management
   create_namespace = false  # Namespace should be created by k8s environment module
-  
-  depends_on = [
-    # Ensure namespace exists before deploying
-  ]
-
-  lifecycle {
-    # Note: replace_triggered_by cannot use variables, only resource references
-    # To trigger replacement when PVC changes, we need to pass the PVC resource reference
-    # For now, we rely on Helm values changes (e.g., existing_pvc_name) to trigger updates
-    # The PVC name change in values will cause Helm to update the deployment
-  }
 }
-
-# resource "kubernetes_manifest" "install-plugins-job" {
-#   manifest = yamldecode(templatefile("${path.module}/plugin-installation.yaml.tpl", {
-#     namespace         = var.namespace
-#     existing_pvc_name = var.existing_pvc_name
-#     buildin_plugin_names = local.buildin_plugin_names
-#     wordpress_version   = var.wordpress_version
-#     database_host       = var.db_host
-#     database_port       = var.db_port
-#     database_name       = var.db_name
-#     database_user       = var.db_username
-#     database_password   = var.db_password
-#   }))
-#   depends_on = [helm_release.wordpress]
-# }
