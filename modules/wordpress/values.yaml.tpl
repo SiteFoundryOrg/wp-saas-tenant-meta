@@ -118,7 +118,48 @@ hostAliases:
 #   - name: uploads
 #     mountPath: /bitnami/wordpress/wp-content/uploads
 #     readOnly: true # force user to upload via S3 bucket instead of local filesystem
-sidecars: []
+sidecars:
+  - name: wordpress-sidecar
+    image: bitnami/wordpress:${wordpress_version}
+    imagePullPolicy: IfNotPresent
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      allowPrivilegeEscalation: true
+    env:
+      - name: PLUGIN_NAMES
+        value: ${plugin_names}
+    command: ["/bin/sh", "-c"]
+    args:
+      - |
+        while true; do
+          # make sure wp is ok
+          curl http://localhost:8080/readme.html > /dev/null 2>&1
+          if [ $? -ne 0 ]; then
+              sleep 10
+              continue
+          fi
+          echo "WordPress is running"
+          echo "Installing plugins..."
+          wp plugin install $PLUGIN_NAMES --activate --allow-root || true
+          # make sure uploads are read only
+          echo "Making uploads read only..."
+          chmod 444 /bitnami/wordpress/wp-content/uploads || true
+          echo "Uploads are now read only"
+          # sleep for 24 hours
+          sleep 86400
+        done
+    resources:
+      limits:
+        cpu: 100m
+        memory: 128Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+    volumeMounts:
+      - name: wordpress-data
+        mountPath: /bitnami
+      
 initContainers: []
 podLabels:
   tenant-id: "${tenant_id}"

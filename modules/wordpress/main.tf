@@ -67,6 +67,9 @@ locals {
     metrics_enabled         = var.metrics_enabled
     service_monitor_enabled = var.service_monitor_enabled
     network_policy_enabled  = var.network_policy_enabled
+
+    # Plugin Installation
+    plugin_names = local.buildin_plugin_names
   })
 }
 
