@@ -44,7 +44,6 @@ variable "wordpress_version" {
 variable "wordpress_admin_username" {
   description = "WordPress admin username"
   type        = string
-  default     = "admin"
 }
 
 variable "wordpress_admin_password" {

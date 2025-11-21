@@ -30,7 +30,6 @@ variable "engine_version" {
 variable "master_username" {
   description = "Master username for the database"
   type        = string
-  default     = "admin"
 }
 
 variable "master_password" {
@@ -108,7 +107,6 @@ locals {
   database_name        = "wp_${replace(var.tenant_id, "-", "_")}"
   db_identifier        = "wp-tenant-${var.tenant_id}"
   final_snapshot_id    = "wp-tenant-${var.tenant_id}-final-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"
-  
   default_tags = {
     TenantId    = var.tenant_id
     ManagedBy   = "Terraform"
