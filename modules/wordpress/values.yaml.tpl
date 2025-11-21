@@ -79,6 +79,8 @@ allowEmptyPassword: false
 allowOverrideNone: false
 overrideDatabaseSettings: false
 htaccessPersistenceEnabled: false
+# Force WordPress to create wp-config.php even if volume appears to have data
+# wordpressSkipInstall: false
 customHTAccessCM: ""
 command: []
 args: []
@@ -109,13 +111,13 @@ hostAliases:
 
 
 
-extraVolumes: 
-  - name: uploads
-    emptyDir: {}
-extraVolumeMounts:
-  - name: uploads
-    mountPath: /bitnami/wordpress/wp-content/uploads
-    readOnly: true # force user to upload via S3 bucket instead of local filesystem
+# extraVolumes: 
+#   - name: uploads
+#     emptyDir: {}
+# extraVolumeMounts:
+#   - name: uploads
+#     mountPath: /bitnami/wordpress/wp-content/uploads
+#     readOnly: true # force user to upload via S3 bucket instead of local filesystem
 sidecars: []
 initContainers: []
 podLabels:

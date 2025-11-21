@@ -57,3 +57,11 @@ output "database" {
   }
   sensitive = true
 }
+
+module "mysql-bastion-proxy" {
+  source = "../modules/k8s/bastion-proxy"
+  namespace = module.k8s_env.namespace_name
+  mysql_host = local.db_host
+  mysql_user = local.db_username
+  mysql_password = local.db_password
+}
