@@ -11,5 +11,7 @@ resource "kubernetes_manifest" "job" {
     container_name = var.container_name
     image          = var.image
     shell_script   = local.shell_script
+    env            = var.env
+    service_account_name = var.service_account_name
   }))
 }

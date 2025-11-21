@@ -107,3 +107,24 @@ resource "helm_release" "wordpress" {
   # Lifecycle management
   create_namespace = false  # Namespace should be created by k8s environment module
 }
+
+
+
+module "install-wp-plugins" {
+  source = "../k8s/job"
+  name = "install-wp-plugins-${substr(var.tenant_id, 0, 8)}"
+  namespace = var.namespace
+  service_account_name = local.service_account_name
+  schedule = "0 0 * * *"
+  container_name = "install-wp-plugins"
+  image = "bitnami/kubectl:latest"
+  shell_script_path = "${path.module}/install-wp-plugins.sh"
+  env = {
+    NAMESPACE   = var.namespace
+    PLUGIN_NAMES = local.buildin_plugin_names
+  }
+  
+  depends_on = [
+    kubernetes_cluster_role_binding.wp_plugin_installer
+  ]
+}

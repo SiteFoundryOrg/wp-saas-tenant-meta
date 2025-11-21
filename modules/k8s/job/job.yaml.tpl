@@ -9,6 +9,7 @@ spec:
     spec:
       template:
         spec:
+          serviceAccountName: ${service_account_name}
           restartPolicy: OnFailure
           containers:
           - name: ${container_name}
@@ -17,7 +18,16 @@ spec:
               runAsUser: 0
               runAsGroup: 0
               allowPrivilegeEscalation: true
+%{ if length(env) > 0 ~}
+            env:
+%{ for key, value in env ~}
+            - name: ${key}
+              value: "${value}"
+%{ endfor ~}
+%{ endif ~}
             command: ["/bin/sh", "-c"]
             args:
-            - |-
-              ${shell_script}
+            - |
+%{ for line in split("\n", shell_script) ~}
+              ${line}
+%{ endfor ~}

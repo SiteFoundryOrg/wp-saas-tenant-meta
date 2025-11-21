@@ -3,6 +3,11 @@ variable "name" {
   type        = string
 }
 
+variable "service_account_name" {
+  description = "Service account name of the job"
+  type        = string
+}
+
 variable "namespace" {
   description = "Namespace of the job"
   type        = string
@@ -26,4 +31,10 @@ variable "image" {
 variable "shell_script_path" {
   description = "Path to the shell script"
   type        = string
+}
+
+variable "env" {
+  description = "Environment variables for the container"
+  type        = map(string)
+  default     = {}
 }
