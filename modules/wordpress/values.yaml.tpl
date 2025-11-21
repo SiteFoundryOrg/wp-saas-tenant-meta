@@ -109,8 +109,13 @@ hostAliases:
 
 
 
-extraVolumes: []
-extraVolumeMounts: []
+extraVolumes: 
+  - name: uploads
+    emptyDir: {}
+extraVolumeMounts:
+  - name: uploads
+    mountPath: /bitnami/wordpress/wp-content/uploads
+    readOnly: true # force user to upload via S3 bucket instead of local filesystem
 sidecars: []
 initContainers: []
 podLabels:
