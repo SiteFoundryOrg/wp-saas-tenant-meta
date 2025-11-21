@@ -74,3 +74,13 @@ module "wordpress_small" {
     module.k8s_env,
   ]
 }
+
+output "wordpress" {
+  description = "WordPress"
+  value       = {
+    url = "https://${local.ingress_host}"
+    admin_url = "https://${local.ingress_host}/wp-admin"
+    login_url = "https://${local.ingress_host}/wp-login.php"
+  }
+}
+

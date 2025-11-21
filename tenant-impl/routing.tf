@@ -13,7 +13,3 @@ module "wordpress-ingress" {
     service_port = 80
   }
 }
-
-output "ingress_host" {
-  value = local.ingress_host
-}
