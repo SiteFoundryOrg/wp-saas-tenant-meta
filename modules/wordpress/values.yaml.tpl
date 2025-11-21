@@ -123,8 +123,8 @@ sidecars:
     image: bitnami/wordpress:${wordpress_version}
     imagePullPolicy: IfNotPresent
     securityContext:
-      runAsUser: 0
-      runAsGroup: 0
+      runAsUser: ${run_as_user}
+      runAsGroup: ${run_as_group}
       allowPrivilegeEscalation: true
     env:
       - name: PLUGIN_NAMES
@@ -204,12 +204,12 @@ podSecurityContext:
 containerSecurityContext:
   enabled: true
   seLinuxOptions: {}
-  runAsUser: 0
-  runAsGroup: 0
-  runAsNonRoot: false
-  privileged: true
+  runAsUser: ${run_as_user}
+  runAsGroup: ${run_as_group}
+  runAsNonRoot: true
+  privileged: false
   readOnlyRootFilesystem: false
-  allowPrivilegeEscalation: true
+  allowPrivilegeEscalation: false
   capabilities:
     drop: ["ALL"]
   seccompProfile:
@@ -361,8 +361,8 @@ metrics:
   containerSecurityContext:
     enabled: true
     seLinuxOptions: {}
-    runAsUser: 1000
-    runAsGroup: 1000
+    runAsUser: ${run_as_user}
+    runAsGroup: ${run_as_group}
     runAsNonRoot: true
     privileged: false
     readOnlyRootFilesystem: false

@@ -32,3 +32,8 @@ locals {
   }
 
 }
+
+locals {
+  bitnami_user = "1001"
+  bitnami_group = "1001"
+}

@@ -5,6 +5,9 @@ module "wordpress_small" {
     helm = helm
   }
   source = "../modules/wordpress"
+
+  run_as_user = local.bitnami_user
+  run_as_group = local.bitnami_group
   
   # Tenant Identification
   tenant_id   = module.k8s_env.tenant_id

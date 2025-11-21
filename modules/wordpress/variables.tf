@@ -392,3 +392,14 @@ variable "helm_atomic" {
   default     = true
 }
 
+variable "run_as_user" {
+  description = "Run as user"
+  type        = number
+  default     = 1001
+}
+
+variable "run_as_group" {
+  description = "Run as group"
+  type        = number
+  default     = 1001
+}
