@@ -136,17 +136,34 @@ echo ""
 for plugin in "${PLUGIN_NAMES[@]}"; do
     echo -e "${BLUE}Installing plugin: $plugin${NC}"
     
-    # Use wp-cli to install and activate plugin
-    # Bitnami WordPress images usually include wp-cli
-    if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin install "$plugin" --activate --allow-root 2>/dev/null; then
-        echo -e "${GREEN}✓ Successfully installed and activated plugin: $plugin${NC}"
-    else
-        echo -e "${RED}✗ Failed to install plugin: $plugin${NC}"
-        echo -e "${YELLOW}Trying with --force option...${NC}"
-        if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin install "$plugin" --activate --allow-root --force 2>/dev/null; then
-            echo -e "${GREEN}✓ Successfully installed and activated plugin: $plugin (using --force)${NC}"
+    # Check if plugin is already installed
+    if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin is-installed "$plugin" --allow-root 2>/dev/null; then
+        # Plugin is installed, check if it's active
+        if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin is-active "$plugin" --allow-root 2>/dev/null; then
+            echo -e "${GREEN}✓ Plugin '$plugin' is already installed and activated${NC}"
         else
-            echo -e "${RED}✗ Unable to install plugin: $plugin${NC}"
+            # Plugin is installed but not active, activate it
+            echo -e "${YELLOW}Plugin '$plugin' is installed but not active. Activating...${NC}"
+            if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin activate "$plugin" --allow-root 2>/dev/null; then
+                echo -e "${GREEN}✓ Successfully activated plugin: $plugin${NC}"
+            else
+                echo -e "${RED}✗ Failed to activate plugin: $plugin${NC}"
+            fi
+        fi
+    else
+        # Plugin is not installed, install and activate it
+        # Use wp-cli to install and activate plugin
+        # Bitnami WordPress images usually include wp-cli
+        if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin install "$plugin" --activate --allow-root 2>/dev/null; then
+            echo -e "${GREEN}✓ Successfully installed and activated plugin: $plugin${NC}"
+        else
+            echo -e "${RED}✗ Failed to install plugin: $plugin${NC}"
+            echo -e "${YELLOW}Trying with --force option...${NC}"
+            if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin install "$plugin" --activate --allow-root --force 2>/dev/null; then
+                echo -e "${GREEN}✓ Successfully installed and activated plugin: $plugin (using --force)${NC}"
+            else
+                echo -e "${RED}✗ Unable to install plugin: $plugin${NC}"
+            fi
         fi
     fi
     echo ""
