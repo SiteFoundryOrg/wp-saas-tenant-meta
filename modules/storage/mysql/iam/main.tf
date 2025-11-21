@@ -1,5 +1,5 @@
 resource "mysql_user" "tenant_user" {
-  user               = local.user_name
+  user               = var.user
   host               = "%"
   plaintext_password = var.user_password
 }

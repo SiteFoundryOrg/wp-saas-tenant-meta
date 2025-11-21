@@ -12,7 +12,7 @@ variable "user_password" {
   sensitive   = true
 }
 
-
-locals {
-  user_name     = "wp_${substr(sha256(var.database_name), 0, 28)}"
+variable "user" {
+  description = "The name of the user"
+  type        = string
 }

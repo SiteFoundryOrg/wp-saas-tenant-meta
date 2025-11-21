@@ -72,12 +72,7 @@ variable "storage_config" {
     efs_encrypt_in_transit = optional(bool, true)
     efs_availability_zones = optional(list(string), [])
     
-    # Shared DB Configuration
-    shared_db_user_password = optional(string)
-    shared_db_config = optional(object({
-        master_password = string
-    }))
-    
+    db_user_password = string
     # Dedicated DB Configuration
     dedicated_db_config = optional(object({
       vpc_name                = string
@@ -85,8 +80,6 @@ variable "storage_config" {
       allocated_storage       = number
       max_allocated_storage   = number
       engine_version          = string
-      master_username         = string
-      master_password         = string
       backup_retention_period = number
       multi_az                = bool
       skip_final_snapshot     = bool
@@ -94,7 +87,6 @@ variable "storage_config" {
       publicly_accessible     = bool
       storage_encrypted       = bool
       kms_key_id              = optional(string)
-      tags                    = optional(map(string), {})
     }))
   })
   description = "Storage related configuration (S3, MySQL, EFS)"
@@ -103,22 +95,6 @@ variable "storage_config" {
   validation {
     condition     = contains(["shared", "dedicated"], var.storage_config.db_type)
     error_message = "db_type must be either 'shared' or 'dedicated'"
-  }
-  
-  validation {
-    condition = (
-      var.storage_config.db_type != "shared" ||
-      (var.storage_config.shared_db_config != null && var.storage_config.shared_db_config.master_password != null)
-    )
-    error_message = "When db_type is 'shared', shared_db_config with master_password is required."
-  }
-  
-  validation {
-    condition = (
-      var.storage_config.db_type != "dedicated" ||
-      var.storage_config.dedicated_db_config != null
-    )
-    error_message = "When db_type is 'dedicated', dedicated_db_config is required."
   }
 }
 

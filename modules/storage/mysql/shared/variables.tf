@@ -6,7 +6,18 @@ variable "tenant_id" {
   type        = string
 }
 
+variable "user_password" {
+  description = "The password of the user"
+  type        = string
+  sensitive   = true
+}
 
-locals {
-  database_name = "wp_${replace(var.tenant_id, "-", "_")}"
+variable "database_name" {
+  description = "The name of the database"
+  type        = string
+}
+
+variable "user_name" {
+  description = "The name of the user"
+  type        = string
 }

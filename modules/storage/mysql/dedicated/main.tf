@@ -1,6 +1,6 @@
 resource "aws_db_instance" "tenant_database" {
   identifier     = local.db_identifier
-  db_name        = local.database_name
+  db_name        = var.database_name
   engine         = "mysql"
   engine_version = var.engine_version
   

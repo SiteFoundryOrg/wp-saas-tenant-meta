@@ -108,17 +108,17 @@ resource "helm_release" "wordpress" {
   }
 }
 
-resource "kubernetes_manifest" "install-plugins-job" {
-  manifest = yamldecode(templatefile("${path.module}/plugin-installation.yaml.tpl", {
-    namespace         = var.namespace
-    existing_pvc_name = var.existing_pvc_name
-    buildin_plugin_names = local.buildin_plugin_names
-    wordpress_version   = var.wordpress_version
-    database_host       = var.db_host
-    database_port       = var.db_port
-    database_name       = var.db_name
-    database_user       = var.db_username
-    database_password   = var.db_password
-  }))
-  depends_on = [helm_release.wordpress]
-}
+# resource "kubernetes_manifest" "install-plugins-job" {
+#   manifest = yamldecode(templatefile("${path.module}/plugin-installation.yaml.tpl", {
+#     namespace         = var.namespace
+#     existing_pvc_name = var.existing_pvc_name
+#     buildin_plugin_names = local.buildin_plugin_names
+#     wordpress_version   = var.wordpress_version
+#     database_host       = var.db_host
+#     database_port       = var.db_port
+#     database_name       = var.db_name
+#     database_user       = var.db_username
+#     database_password   = var.db_password
+#   }))
+#   depends_on = [helm_release.wordpress]
+# }

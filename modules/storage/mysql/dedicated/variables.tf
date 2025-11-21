@@ -103,8 +103,12 @@ variable "backup_window" {
   default     = "03:00-04:00"
 }
 
+variable "database_name" {
+  description = "The name of the database"
+  type        = string
+}
+
 locals {
-  database_name        = "wp_${replace(var.tenant_id, "-", "_")}"
   db_identifier        = "wp-tenant-${var.tenant_id}"
   final_snapshot_id    = "wp-tenant-${var.tenant_id}-final-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"
   default_tags = {

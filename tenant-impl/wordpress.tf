@@ -37,7 +37,6 @@ module "wordpress_small" {
   multisite_network_type = "subdomain"
   memcached_enabled      = false
   
-  # Database
   db_host     = local.db_host
   db_port     = local.db_port
   db_username = local.db_username
