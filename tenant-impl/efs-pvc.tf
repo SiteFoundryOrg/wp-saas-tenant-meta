@@ -8,7 +8,7 @@ module "tenant-efs-pvc" {
     kubernetes = kubernetes
   }
   
-  source = "../modules/storage/efs-pvc"
+  source = "../modules/storage/eks/efs-pvc"
   
   # Tenant identification
   tenant_id   = var.tenant_config.tenant_id
