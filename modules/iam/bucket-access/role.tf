@@ -1,5 +1,5 @@
 data "aws_iam_policy_document" "tenant_s3_policy" {
-  # 允許 tenant 列出自己的資料夾
+  # 允許 tenant 列出自己的資料夾（限定 prefix）
   statement {
     sid    = "AllowTenantListOwnFolder"
     effect = "Allow"
@@ -14,6 +14,16 @@ data "aws_iam_policy_document" "tenant_s3_policy" {
       variable = "s3:prefix"
       values   = ["${var.tenant_id}/*"]
     }
+  }
+
+  # 允許 tenant 取得 bucket region（不可加 prefix）
+  statement {
+    sid      = "AllowTenantGetBucketLocation"
+    effect   = "Allow"
+    actions  = ["s3:GetBucketLocation"]
+    resources = [
+      "arn:aws:s3:::${var.bucket_name}"
+    ]
   }
 
   # 允許 tenant 讀寫刪除自己的物件

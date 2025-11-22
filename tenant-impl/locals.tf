@@ -1,4 +1,5 @@
 locals {
+  aws_region = "ap-east-2"
   is_shared    = var.storage_config.db_type == "shared"
   is_dedicated = var.storage_config.db_type == "dedicated"
   

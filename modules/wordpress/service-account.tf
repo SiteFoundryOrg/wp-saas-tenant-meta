@@ -1,14 +1,14 @@
 locals {
-  service_account_name = "wp-plugin-installer"
+  service_account_name = "wp-k8s-operator"
 }
 
 # Service Account for plugin installation job
-resource "kubernetes_service_account" "wp_plugin_installer" {
+resource "kubernetes_service_account" "wp_k8s_operator" {
   metadata {
     name      = local.service_account_name
     namespace = var.namespace
     labels = {
-      "app"       = "wp-plugin-installer"
+      "app"       = "wp-k8s-operator"
       "tenant-id" = var.tenant_id
     }
   }
@@ -16,11 +16,11 @@ resource "kubernetes_service_account" "wp_plugin_installer" {
 }
 
 # ClusterRole - allows access to pods across namespaces for plugin installation
-resource "kubernetes_cluster_role" "wp_plugin_installer" {
+resource "kubernetes_cluster_role" "wp_k8s_operator" {
   metadata {
     name = local.service_account_name
     labels = {
-      "app"       = "wp-plugin-installer"
+      "app"       = "wp-k8s-operator"
       "tenant-id" = var.tenant_id
     }
   }
@@ -48,7 +48,7 @@ resource "kubernetes_cluster_role" "wp_plugin_installer" {
 }
 
 # ClusterRoleBinding - binds the service account to the cluster role
-resource "kubernetes_cluster_role_binding" "wp_plugin_installer" {
+resource "kubernetes_cluster_role_binding" "wp_k8s_operator" {
   metadata {
     name = local.service_account_name
     labels = {
@@ -60,12 +60,12 @@ resource "kubernetes_cluster_role_binding" "wp_plugin_installer" {
   role_ref {
     api_group = "rbac.authorization.k8s.io"
     kind      = "ClusterRole"
-    name      = kubernetes_cluster_role.wp_plugin_installer.metadata[0].name
+    name      = kubernetes_cluster_role.wp_k8s_operator.metadata[0].name
   }
 
   subject {
     kind      = "ServiceAccount"
-    name      = kubernetes_service_account.wp_plugin_installer.metadata[0].name
+    name      = kubernetes_service_account.wp_k8s_operator.metadata[0].name
     namespace = var.namespace
   }
 }

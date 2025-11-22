@@ -64,7 +64,6 @@ variable "k8s_resources" {
 variable "storage_config" {
   type = object({
     efs_file_system_name = string
-    bucket_name         = string
     db_type             = string # "shared" or "dedicated"
     
     # EFS PV/PVC Configuration

@@ -72,6 +72,11 @@ module "wordpress_small" {
   service_monitor_enabled = false
   network_policy_enabled  = true
 
+  #s3
+  s3_access_key_id = module.bucket-access.wp_s3_access_key_id
+  s3_secret_access_key = module.bucket-access.wp_s3_secret_access_key
+  s3_bucket = local.s3_bucket_name
+  s3_default_region = "us-east-1"
   depends_on = [ 
     module.tenant-efs-pvc,
     module.k8s_env,

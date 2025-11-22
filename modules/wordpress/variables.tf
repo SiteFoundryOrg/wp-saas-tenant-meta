@@ -403,3 +403,27 @@ variable "run_as_group" {
   type        = number
   default     = 1001
 }
+
+# S3
+# ==========================================
+
+variable "s3_access_key_id" {
+  description = "S3 access key ID"
+  type        = string
+}
+
+variable "s3_secret_access_key" {
+  description = "S3 secret access key"
+  type        = string
+  sensitive   = true
+}
+
+variable "s3_bucket" {
+  description = "S3 bucket name"
+  type        = string
+}
+
+variable "s3_default_region" {
+  description = "S3 default region"
+  type        = string
+}
