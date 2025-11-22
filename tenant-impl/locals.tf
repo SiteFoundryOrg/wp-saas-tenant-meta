@@ -35,6 +35,6 @@ locals {
 }
 
 locals {
-  bitnami_user = "1001"
-  bitnami_group = "1001"
+  run_as_user = 0
+  run_as_group = 0
 }

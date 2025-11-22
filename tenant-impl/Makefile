@@ -10,6 +10,9 @@ mysql-run:
 apply:
 	terraform apply -var-file=example.tfvars
 
+refresh:
+	terraform apply -refresh-only -var-file=example.tfvars
+
 
 destroy:
 	terraform destroy -var-file=example.tfvars

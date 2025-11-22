@@ -63,7 +63,6 @@ variable "k8s_resources" {
 # Storage Configuration
 variable "storage_config" {
   type = object({
-    efs_file_system_name = string
     db_type             = string # "shared" or "dedicated"
     
     # EFS PV/PVC Configuration
@@ -130,4 +129,11 @@ variable "routing_config" {
 
     error_message = "customers_domain must be a valid domain (e.g. customer.example.com)."
   }
+}
+
+variable "network_config" {
+  type = object({
+    vpc_name = string
+  })
+  description = "Network configuration"
 }

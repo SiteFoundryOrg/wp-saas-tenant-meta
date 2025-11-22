@@ -1,6 +1,8 @@
+
+
 resource "kubernetes_persistent_volume_claim" "efs_pvc" {
   metadata {
-    name      = "efs-pvc-${var.tenant_id}"
+    name      = var.pvc_name
     namespace = var.namespace
     labels = {
       tenant-id    = var.tenant_id
@@ -16,7 +18,7 @@ resource "kubernetes_persistent_volume_claim" "efs_pvc" {
 
   spec {
     access_modes       = ["ReadWriteMany"]
-    storage_class_name = var.storage_class_name
+    storage_class_name = module.storage-class.storage_class_name
 
     resources {
       requests = {

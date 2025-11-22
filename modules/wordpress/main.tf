@@ -10,9 +10,8 @@ locals {
     # Tenant Identification
     tenant_id   = var.tenant_id
     environment = var.environment
-
-    run_as_user = var.run_as_user
-    run_as_group = var.run_as_group
+    run_as_user = 1001
+    run_as_group = 1001
     
     # WordPress Configuration
     wordpress_version           = var.wordpress_version

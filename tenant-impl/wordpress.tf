@@ -6,8 +6,8 @@ module "wordpress_small" {
   }
   source = "../modules/wordpress"
 
-  run_as_user = local.bitnami_user
-  run_as_group = local.bitnami_group
+  run_as_user = local.run_as_user
+  run_as_group = local.run_as_user
   
   # Tenant Identification
   tenant_id   = module.k8s_env.tenant_id
@@ -29,9 +29,9 @@ module "wordpress_small" {
   cpu_limit      = "500m"   # Within container_max_cpu (1000m)
   memory_request = "256Mi"
   memory_limit   = "1Gi"    # Within container_max_memory (2Gi)
-  storage_size   = module.tenant-efs-pvc.storage_size
-  storage_class  = module.tenant-efs-pvc.storage_class_name
-  existing_pvc_name = module.tenant-efs-pvc.pvc_name
+  storage_size   = "1Gi"
+  storage_class  = module.tenant-efs-on-k8s.storage_class_name
+  existing_pvc_name = module.tenant-efs-on-k8s.pvc_name
   
   # Features (calculated by control plane)
   enable_cache           = false
@@ -78,7 +78,8 @@ module "wordpress_small" {
   s3_bucket = local.s3_bucket_name
   s3_default_region = "us-east-1"
   depends_on = [ 
-    module.tenant-efs-pvc,
+    module.tenant-efs,
+    module.tenant-efs-on-k8s,
     module.k8s_env,
   ]
 }

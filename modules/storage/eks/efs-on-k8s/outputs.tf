@@ -10,10 +10,5 @@ output "pvc_name" {
 
 output "storage_class_name" {
   description = "Name of the storage class"
-  value       = var.storage_class_name
-}
-
-output "storage_size" {
-  description = "Storage size requested by the PVC (nominal value for EFS)"
-  value       = var.storage_size
+  value       = module.storage-class.storage_class_name
 }
