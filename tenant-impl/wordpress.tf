@@ -84,11 +84,13 @@ module "wordpress_small" {
 }
 
 output "wordpress" {
-  description = "WordPress"
-  value       = {
-    url = "https://${local.ingress_host}"
-    admin_url = "https://${local.ingress_host}/wp-admin"
-    login_url = "https://${local.ingress_host}/wp-login.php"
+  description = "WordPress URLs for each host"
+  value = {
+    for host in local.ingress_hosts : host => {
+      url       = "https://${host}"
+      admin_url = "https://${host}/wp-admin"
+      login_url = "https://${host}/wp-login.php"
+    }
   }
 }
 

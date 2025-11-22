@@ -5,6 +5,7 @@ metadata:
   namespace: ${namespace}
 spec:
   rules:
+%{ for host in hosts ~}
     - host: ${host}
       http:
         paths:
@@ -15,3 +16,4 @@ spec:
                 name: ${service_name}
                 port:
                   number: ${service_port}
+%{ endfor ~}
