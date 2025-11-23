@@ -1,0 +1,22 @@
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: efs-proxy
+  namespace: ${namespace}
+spec:
+  securityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+  containers:
+  - name: app
+    image: amazonlinux
+    command: [ "sleep", "3600" ]
+    volumeMounts:
+    - name: efs-vol
+      mountPath: /mnt/efs
+  volumes:
+  - name: efs-vol
+    persistentVolumeClaim:
+      claimName: efs-proxy-pvc

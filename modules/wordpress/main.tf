@@ -77,7 +77,7 @@ locals {
     plugin_names = local.buildin_plugin_names
   })
 
-  values_hash = base64encode(local.wordpress_values)
+  values_hash = sha256(local.wordpress_values)
 }
 
 resource "null_resource" "wordpress" {
