@@ -33,7 +33,7 @@ output "tenant_id" {
 output "resource_configuration" {
   description = "Resource configuration summary"
   value = {
-    replicas       = var.replica_count
+    replicas       = var.enable_ha ? 2 : 1
     cpu_request    = var.cpu_request
     cpu_limit      = var.cpu_limit
     memory_request = var.memory_request

@@ -89,17 +89,6 @@ variable "wordpress_scheme" {
 # Resource Limits (Calculated by Control Plane)
 # ==========================================
 
-variable "replica_count" {
-  description = "Number of WordPress pod replicas"
-  type        = number
-  default     = 2
-
-  validation {
-    condition     = var.replica_count >= 1 && var.replica_count <= 10
-    error_message = "replica_count must be between 1 and 10"
-  }
-}
-
 variable "cpu_request" {
   description = "CPU request (e.g., 100m, 1000m)"
   type        = string
@@ -277,6 +266,12 @@ variable "cache_port" {
 # ==========================================
 # High Availability & Scaling
 # ==========================================
+
+variable "enable_ha" {
+  description = "Enable High Availability"
+  type        = bool
+  default     = false
+}
 
 variable "pdb_enabled" {
   description = "Enable Pod Disruption Budget"

@@ -7,6 +7,7 @@ locals {
   buildin_plugin_names = "amazon-s3-and-cloudfront w3-total-cache"
   # Render the values.yaml template with all tenant-specific variables
   wordpress_values = templatefile("${path.module}/values.yaml.tpl", {
+    replica_count = var.enable_ha ? 2 : 1
     run_as_user  = var.run_as_user
     run_as_group = var.run_as_group
     # Tenant Identification
@@ -24,7 +25,6 @@ locals {
     wordpress_scheme           = var.wordpress_scheme
 
     # Resource Limits (pre-calculated by control plane)
-    replica_count     = var.replica_count
     cpu_request       = var.cpu_request
     cpu_limit         = var.cpu_limit
     memory_request    = var.memory_request
