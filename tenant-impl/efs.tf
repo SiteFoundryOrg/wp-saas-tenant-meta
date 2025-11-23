@@ -48,3 +48,8 @@ output "efs_pvc_name" {
   value       = module.tenant-efs-on-k8s.pvc_name
 }
 
+
+output "efs_id" {
+  description = "The ID of the EFS file system"
+  value       = module.tenant-efs.efs_id
+}

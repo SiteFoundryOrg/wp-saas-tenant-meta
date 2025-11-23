@@ -16,3 +16,6 @@ refresh:
 
 destroy:
 	terraform destroy -var-file=example.tfvars
+
+clear-pv:
+	./clear-pv.sh
