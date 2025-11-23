@@ -12,6 +12,7 @@ module "tenant-efs" {
   }
   source = "../modules/storage/eks/efs"
   vpc_name = var.network_config.vpc_name
+  vpc_cidr = "0.0.0.0/0"
   tenant_efs_name = local.tenant_efs_name
   tenant_id = var.tenant_config.tenant_id
   depends_on = [

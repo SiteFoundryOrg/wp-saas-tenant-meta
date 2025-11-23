@@ -1,0 +1,28 @@
+locals {
+  # 移除 "stg"，改為通用命名
+  s3_bucket_name = "wp-saas-tenant-media-store-${substr(var.tenant_config.tenant_id, 0, 6)}"
+}
+
+resource "aws_s3_bucket" "s3_bucket" {
+  provider = aws.us
+  bucket = local.s3_bucket_name
+  tags = {
+    TenantId = var.tenant_config.tenant_id
+    ManagedBy = "Terraform"
+  }
+}
+
+# S3 Bucket Access
+module "bucket-access" {
+  providers = {
+    aws = aws.us
+  }
+  source      = "../../modules/iam/bucket-access"
+  bucket_name = local.s3_bucket_name
+  tenant_id   = var.tenant_config.tenant_id
+
+  depends_on = [
+    aws_s3_bucket.s3_bucket
+  ]
+}
+

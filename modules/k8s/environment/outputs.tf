@@ -30,16 +30,6 @@ output "priority_class_name" {
   value       = var.create_priority_class ? kubernetes_priority_class.tenant[0].metadata[0].name : null
 }
 
-output "network_policies" {
-  description = "List of created network policy names"
-  value = var.enable_network_policy ? [
-    kubernetes_network_policy.deny_all_ingress[0].metadata[0].name,
-    kubernetes_network_policy.allow_same_namespace[0].metadata[0].name,
-    kubernetes_network_policy.allow_dns[0].metadata[0].name,
-    var.allow_ingress ? kubernetes_network_policy.allow_ingress_controller[0].metadata[0].name : null
-  ] : []
-}
-
 output "tenant_id" {
   description = "Tenant ID for reference"
   value       = var.tenant_id

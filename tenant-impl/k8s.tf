@@ -63,8 +63,6 @@ output "kubernetes" {
     service_account  = module.k8s_env.service_account_name
     resource_quota   = module.k8s_env.resource_quota_name
     limit_range      = module.k8s_env.limit_range_name
-    priority_class   = module.k8s_env.priority_class_name
-    network_policies = module.k8s_env.network_policies
     resource_limits  = module.k8s_env.resource_limits
   }
 }
