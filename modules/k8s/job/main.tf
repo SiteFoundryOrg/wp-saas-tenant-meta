@@ -5,13 +5,13 @@ locals {
 
 resource "kubernetes_manifest" "job" {
   manifest = yamldecode(templatefile("${path.module}/job.yaml.tpl", {
-    name           = var.name
-    namespace      = var.namespace
-    schedule       = var.schedule
-    container_name = var.container_name
-    image          = var.image
-    shell_script   = local.shell_script
-    env            = var.env
+    name                 = var.name
+    namespace            = var.namespace
+    schedule             = var.schedule
+    container_name       = var.container_name
+    image                = var.image
+    shell_script         = local.shell_script
+    env                  = var.env
     service_account_name = var.service_account_name
   }))
 }

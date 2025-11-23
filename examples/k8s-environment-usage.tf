@@ -216,7 +216,7 @@
 #   # Network & Security
 #   enable_network_policy = true
 #   allow_ingress         = true
-  
+
 #   # 更嚴格的 Pod Security（電商需要更高安全性）
 #   pod_security_standard = "restricted"
 

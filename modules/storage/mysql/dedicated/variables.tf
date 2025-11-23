@@ -109,14 +109,14 @@ variable "database_name" {
 }
 
 locals {
-  db_identifier        = "wp-tenant-${var.tenant_id}"
-  final_snapshot_id    = "wp-tenant-${var.tenant_id}-final-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"
+  db_identifier     = "wp-tenant-${var.tenant_id}"
+  final_snapshot_id = "wp-tenant-${var.tenant_id}-final-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"
   default_tags = {
-    TenantId    = var.tenant_id
-    ManagedBy   = "Terraform"
+    TenantId     = var.tenant_id
+    ManagedBy    = "Terraform"
     DatabaseType = "dedicated"
   }
-  
+
   all_tags = merge(local.default_tags, var.tags)
 }
 

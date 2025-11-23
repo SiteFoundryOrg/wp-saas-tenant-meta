@@ -18,9 +18,9 @@ data "aws_iam_policy_document" "tenant_s3_policy" {
 
   # 允許 tenant 取得 bucket region（不可加 prefix）
   statement {
-    sid      = "AllowTenantGetBucketLocation"
-    effect   = "Allow"
-    actions  = ["s3:GetBucketLocation"]
+    sid     = "AllowTenantGetBucketLocation"
+    effect  = "Allow"
+    actions = ["s3:GetBucketLocation"]
     resources = [
       "arn:aws:s3:::${var.bucket_name}"
     ]

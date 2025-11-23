@@ -3,7 +3,7 @@ variable "bucket_name" {
   type        = string
 }
 
-variable "tenant_id" { 
+variable "tenant_id" {
   description = "The ID of the tenant"
   type        = string
 }

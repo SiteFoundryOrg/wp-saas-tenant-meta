@@ -6,7 +6,7 @@ locals {
 resource "aws_s3_bucket" "s3_bucket" {
   bucket = local.s3_bucket_name
   tags = {
-    TenantId = var.tenant_config.tenant_id
+    TenantId  = var.tenant_config.tenant_id
     ManagedBy = "Terraform"
   }
 }

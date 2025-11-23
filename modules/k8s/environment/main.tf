@@ -5,15 +5,15 @@
 # 1. Namespace - 租戶隔離的核心
 resource "kubernetes_namespace" "tenant" {
   metadata {
-    name = local.namespace_name
-    labels = var.labels
+    name        = local.namespace_name
+    labels      = var.labels
     annotations = var.annotations
   }
 }
 
 # 2. Resource Quota - 資源配額限制
 resource "kubernetes_resource_quota" "tenant" {
-  depends_on = [ kubernetes_namespace.tenant ]
+  depends_on = [kubernetes_namespace.tenant]
   metadata {
     name      = "${var.tenant_id}-quota"
     namespace = local.namespace_name
@@ -28,16 +28,16 @@ resource "kubernetes_resource_quota" "tenant" {
       "limits.memory"   = var.memory_limit
 
       # 儲存配額
-      "requests.storage"                               = var.storage_request
-      "persistentvolumeclaims"                         = var.max_pvc_count
-      "requests.ephemeral-storage"                     = var.ephemeral_storage_request
-      "limits.ephemeral-storage"                       = var.ephemeral_storage_limit
+      "requests.storage"           = var.storage_request
+      "persistentvolumeclaims"     = var.max_pvc_count
+      "requests.ephemeral-storage" = var.ephemeral_storage_request
+      "limits.ephemeral-storage"   = var.ephemeral_storage_limit
 
       # Pod 和 Service 數量限制
-      "pods"                    = var.max_pods
-      "services"                = var.max_services
-      "services.loadbalancers"  = var.max_loadbalancers
-      "services.nodeports"      = var.max_nodeports
+      "pods"                   = var.max_pods
+      "services"               = var.max_services
+      "services.loadbalancers" = var.max_loadbalancers
+      "services.nodeports"     = var.max_nodeports
 
       # ConfigMaps 和 Secrets
       "configmaps" = var.max_configmaps
@@ -48,7 +48,7 @@ resource "kubernetes_resource_quota" "tenant" {
 
 # 3. Limit Range - 預設和邊界資源限制
 resource "kubernetes_limit_range" "tenant" {
-  depends_on = [ kubernetes_namespace.tenant ]
+  depends_on = [kubernetes_namespace.tenant]
   metadata {
     name      = "${var.tenant_id}-limits"
     namespace = local.namespace_name
@@ -58,7 +58,7 @@ resource "kubernetes_limit_range" "tenant" {
     # Container 層級的限制
     limit {
       type = "Container"
-      
+
       # 預設值（如果 Pod 沒有指定）
       default = {
         cpu    = var.container_default_cpu_limit
@@ -85,7 +85,7 @@ resource "kubernetes_limit_range" "tenant" {
     # Pod 層級的限制
     limit {
       type = "Pod"
-      
+
       max = {
         cpu    = var.pod_max_cpu
         memory = var.pod_max_memory
@@ -100,7 +100,7 @@ resource "kubernetes_limit_range" "tenant" {
     # PVC 儲存限制
     limit {
       type = "PersistentVolumeClaim"
-      
+
       max = {
         storage = var.pvc_max_storage
       }
@@ -127,8 +127,8 @@ resource "kubernetes_limit_range" "tenant" {
 
 # 4. Network Policy - 網路隔離
 resource "kubernetes_network_policy" "deny_all_ingress" {
-  depends_on = [ kubernetes_namespace.tenant ]
-  count = var.enable_network_policy ? 1 : 0
+  depends_on = [kubernetes_namespace.tenant]
+  count      = var.enable_network_policy ? 1 : 0
 
   metadata {
     name      = "${var.tenant_id}-deny-all-ingress"
@@ -145,8 +145,8 @@ resource "kubernetes_network_policy" "deny_all_ingress" {
 }
 
 resource "kubernetes_network_policy" "allow_same_namespace" {
-  depends_on = [ kubernetes_namespace.tenant ]
-  count = var.enable_network_policy ? 1 : 0
+  depends_on = [kubernetes_namespace.tenant]
+  count      = var.enable_network_policy ? 1 : 0
 
   metadata {
     name      = "${var.tenant_id}-allow-same-namespace"
@@ -174,8 +174,8 @@ resource "kubernetes_network_policy" "allow_same_namespace" {
 }
 
 resource "kubernetes_network_policy" "allow_dns" {
-  depends_on = [ kubernetes_namespace.tenant ]
-  count = var.enable_network_policy ? 1 : 0
+  depends_on = [kubernetes_namespace.tenant]
+  count      = var.enable_network_policy ? 1 : 0
 
   metadata {
     name      = "${var.tenant_id}-allow-dns"
@@ -211,8 +211,8 @@ resource "kubernetes_network_policy" "allow_dns" {
 }
 
 resource "kubernetes_network_policy" "allow_ingress_controller" {
-  depends_on = [ kubernetes_namespace.tenant ]
-  count = var.enable_network_policy && var.allow_ingress ? 1 : 0
+  depends_on = [kubernetes_namespace.tenant]
+  count      = var.enable_network_policy && var.allow_ingress ? 1 : 0
 
   metadata {
     name      = "${var.tenant_id}-allow-ingress"
@@ -239,7 +239,7 @@ resource "kubernetes_network_policy" "allow_ingress_controller" {
 
 # 5. Service Account - 租戶專用的 SA
 resource "kubernetes_service_account" "tenant" {
-  depends_on = [ kubernetes_namespace.tenant ]
+  depends_on = [kubernetes_namespace.tenant]
   metadata {
     name      = "${var.tenant_id}-sa"
     namespace = local.namespace_name
@@ -254,7 +254,7 @@ resource "kubernetes_service_account" "tenant" {
 
 # 6. Role - 定義租戶在其 namespace 內的權限
 resource "kubernetes_role" "tenant" {
-  depends_on = [ kubernetes_namespace.tenant ]
+  depends_on = [kubernetes_namespace.tenant]
   metadata {
     name      = "${var.tenant_id}-role"
     namespace = local.namespace_name
@@ -282,7 +282,7 @@ resource "kubernetes_role" "tenant" {
 
 # 7. RoleBinding - 綁定 SA 和 Role
 resource "kubernetes_role_binding" "tenant" {
-  depends_on = [ kubernetes_namespace.tenant ]
+  depends_on = [kubernetes_namespace.tenant]
   metadata {
     name      = "${var.tenant_id}-rolebinding"
     namespace = local.namespace_name
@@ -303,10 +303,10 @@ resource "kubernetes_role_binding" "tenant" {
 
 # 8. Pod Security - 設定 Pod Security Admission
 resource "kubernetes_labels" "pod_security" {
-  depends_on = [ kubernetes_namespace.tenant ]
+  depends_on  = [kubernetes_namespace.tenant]
   api_version = "v1"
   kind        = "Namespace"
-  
+
   metadata {
     name = local.namespace_name
   }
@@ -320,8 +320,8 @@ resource "kubernetes_labels" "pod_security" {
 
 # 9. Priority Class (可選) - 為不同 tier 設定優先級
 resource "kubernetes_priority_class" "tenant" {
-  depends_on = [ kubernetes_namespace.tenant ]
-  count = var.create_priority_class ? 1 : 0
+  depends_on = [kubernetes_namespace.tenant]
+  count      = var.create_priority_class ? 1 : 0
 
   metadata {
     name = "${var.tenant_id}-priority"

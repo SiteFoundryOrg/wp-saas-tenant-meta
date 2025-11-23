@@ -1,6 +1,6 @@
 # Get EKS cluster data to access OIDC issuer URL
 data "aws_eks_cluster" "main" {
-  name     = var.cluster_name
+  name = var.cluster_name
 }
 
 output "oidc_issuer" {
@@ -10,7 +10,7 @@ output "oidc_issuer" {
 
 output "cluster_filter_tag" {
   description = "Filter tag for the EKS cluster"
-  value       = {
+  value = {
     name   = "tag:kubernetes.io/cluster/${var.cluster_name}"
     values = ["owned"]
   }

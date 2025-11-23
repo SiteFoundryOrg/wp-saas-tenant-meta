@@ -8,7 +8,7 @@
 variable "tenant_id" {
   description = "Unique tenant identifier (UUID)"
   type        = string
-  
+
   validation {
     condition     = can(regex("^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$", var.tenant_id))
     error_message = "tenant_id must be a valid UUID"
@@ -19,7 +19,7 @@ variable "environment" {
   description = "Deployment environment"
   type        = string
   default     = "production"
-  
+
   validation {
     condition     = contains(["production", "staging", "development"], var.environment)
     error_message = "environment must be one of: production, staging, development"
@@ -78,7 +78,7 @@ variable "wordpress_scheme" {
   description = "WordPress URL scheme (http or https)"
   type        = string
   default     = "http"
-  
+
   validation {
     condition     = contains(["http", "https"], var.wordpress_scheme)
     error_message = "wordpress_scheme must be either 'http' or 'https'"
@@ -93,7 +93,7 @@ variable "replica_count" {
   description = "Number of WordPress pod replicas"
   type        = number
   default     = 2
-  
+
   validation {
     condition     = var.replica_count >= 1 && var.replica_count <= 10
     error_message = "replica_count must be between 1 and 10"
@@ -161,7 +161,7 @@ variable "multisite_network_type" {
   description = "Multisite network type (subdomain or subdirectory)"
   type        = string
   default     = "subdomain"
-  
+
   validation {
     condition     = contains(["subdomain", "subdirectory"], var.multisite_network_type)
     error_message = "multisite_network_type must be either 'subdomain' or 'subdirectory'"
@@ -233,7 +233,7 @@ variable "smtp_protocol" {
   description = "SMTP protocol (tls or ssl)"
   type        = string
   default     = "tls"
-  
+
   validation {
     condition     = contains(["tls", "ssl", ""], var.smtp_protocol)
     error_message = "smtp_protocol must be either 'tls', 'ssl', or empty string"
@@ -306,7 +306,7 @@ variable "autoscaling_target_cpu" {
   description = "Target CPU utilization percentage for HPA"
   type        = number
   default     = 80
-  
+
   validation {
     condition     = var.autoscaling_target_cpu >= 1 && var.autoscaling_target_cpu <= 100
     error_message = "autoscaling_target_cpu must be between 1 and 100"
@@ -317,7 +317,7 @@ variable "autoscaling_target_memory" {
   description = "Target memory utilization percentage for HPA"
   type        = number
   default     = 80
-  
+
   validation {
     condition     = var.autoscaling_target_memory >= 1 && var.autoscaling_target_memory <= 100
     error_message = "autoscaling_target_memory must be between 1 and 100"

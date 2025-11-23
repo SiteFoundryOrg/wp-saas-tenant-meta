@@ -12,7 +12,7 @@ variable "reclaim_policy" {
   description = "PV reclaim policy: Retain or Delete"
   type        = string
   default     = "Retain"
-  
+
   validation {
     condition     = contains(["Retain", "Delete"], var.reclaim_policy)
     error_message = "Reclaim policy must be either 'Retain' or 'Delete'."

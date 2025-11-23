@@ -1,6 +1,6 @@
 resource "aws_iam_user" "wp_s3_user" {
   name = "wp-s3-user-${var.tenant_id}"
-  path = "/wordpress/"   # 幫 user 分類，方便管理
+  path = "/wordpress/" # 幫 user 分類，方便管理
 }
 
 # 把 policy attach 到 user

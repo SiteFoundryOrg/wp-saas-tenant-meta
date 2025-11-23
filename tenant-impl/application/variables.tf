@@ -14,7 +14,7 @@ locals {
 # Routing Configuration
 variable "routing_config" {
   type = object({
-    domain = string
+    domain           = string
     customers_domain = string
   })
   description = "Routing configuration"
@@ -40,6 +40,6 @@ variable "provider_config" {
 
 
 variable "bucket_name" {
-  type = string
+  type        = string
   description = "The name of the S3 bucket"
 }
