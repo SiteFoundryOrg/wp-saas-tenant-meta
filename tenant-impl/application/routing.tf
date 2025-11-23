@@ -2,7 +2,7 @@ module "wordpress-ingress" {
   source = "../../modules/routing"
   ingress_entry = {
     name = "wordpress-ingress"
-    namespace = data.terraform_remote_state.infrastructure.outputs.kubernetes.namespace
+    namespace = data.terraform_remote_state.k8s.outputs.kubernetes.namespace
     hosts = local.ingress_hosts
     path = "/"
     service_name = "wordpress"

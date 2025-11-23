@@ -29,3 +29,18 @@ output "efs_id" {
   value       = module.tenant-efs.efs_id
 }
 
+
+output "vpc_id" {
+  description = "The ID of the VPC"
+  value       = data.aws_vpc.vpc.id
+}
+
+output "vpc_cidr" {
+  description = "The CIDR block of the VPC"
+  value       = data.aws_vpc.vpc.cidr_block
+}
+
+output "subnets" {
+  description = "The IDs of the subnets"
+  value       = data.aws_subnets.all.ids
+}

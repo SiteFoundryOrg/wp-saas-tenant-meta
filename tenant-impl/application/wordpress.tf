@@ -15,7 +15,7 @@ module "wordpress_small" {
   
   # Tenant Identification
   tenant_id   = var.tenant_config.tenant_id
-  namespace   = data.terraform_remote_state.infrastructure.outputs.kubernetes.namespace
+  namespace   = data.terraform_remote_state.k8s.outputs.kubernetes.namespace
   environment = var.tenant_config.environment
   
   
@@ -34,8 +34,8 @@ module "wordpress_small" {
   memory_request = "256Mi"
   memory_limit   = "1Gi"    # Within container_max_memory (2Gi)
   storage_size   = "1Gi"
-  storage_class  = data.terraform_remote_state.infrastructure.outputs.efs_storage_class_name
-  existing_pvc_name = data.terraform_remote_state.infrastructure.outputs.efs_pvc_name
+  storage_class  = data.terraform_remote_state.k8s.outputs.efs_storage_class_name
+  existing_pvc_name = data.terraform_remote_state.k8s.outputs.efs_pvc_name
   
   # Features (calculated by control plane)
   enable_cache           = false

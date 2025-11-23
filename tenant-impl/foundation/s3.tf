@@ -4,7 +4,6 @@ locals {
 }
 
 resource "aws_s3_bucket" "s3_bucket" {
-  provider = aws.us
   bucket = local.s3_bucket_name
   tags = {
     TenantId = var.tenant_config.tenant_id
@@ -14,9 +13,6 @@ resource "aws_s3_bucket" "s3_bucket" {
 
 # S3 Bucket Access
 module "bucket-access" {
-  providers = {
-    aws = aws.us
-  }
   source      = "../../modules/iam/bucket-access"
   bucket_name = local.s3_bucket_name
   tenant_id   = var.tenant_config.tenant_id

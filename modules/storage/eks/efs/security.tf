@@ -1,7 +1,7 @@
 
 # EFS 專用的安全組
 resource "aws_security_group" "efs" {
-  name        = "${var.vpc_name}-efs-sg-${var.tenant_id}"
+  name        = "efs-sg-${var.tenant_id}"
   description = "Security group for EFS mount targets"
   vpc_id      = var.vpc_id
 
@@ -21,6 +21,6 @@ resource "aws_security_group" "efs" {
   }
 
   tags = merge({
-    Name = "${var.vpc_name}-efs-sg"
+    Name = "efs-sg-${var.tenant_id}"
   })
 }

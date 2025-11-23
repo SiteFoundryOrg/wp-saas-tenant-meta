@@ -2,10 +2,44 @@
 
 本目錄已重構為三層架構，支援獨立部署和長期資料保留。
 
+## 🚀 快速開始
+
+### 使用 Terragrunt（推薦）
+
+本專案已配置 Terragrunt，可自動管理 backend 和變數配置。
+
+**詳細使用說明請參考**: [TERRAGRUNT_USAGE.md](./TERRAGRUNT_USAGE.md)
+
+**快速部署**:
+
+```bash
+# 1. 設定 tenant_id（編輯 terragrunt.hcl 或使用環境變數）
+export TF_VAR_tenant_id="your-tenant-id"
+
+# 2. 部署 Foundation
+cd 01-foundation
+terragrunt init
+terragrunt apply
+
+# 3. 部署 Infrastructure
+cd ../02-infrastructure
+terragrunt init
+terragrunt apply
+
+# 4. 部署 Application
+cd ../03-application
+terragrunt init
+terragrunt apply
+```
+
+### 使用純 Terraform
+
+如果您偏好使用純 Terraform，請參考下方的「部署順序」章節。
+
 ## 架構說明
 
 ### Layer 1: Foundation（長期保留，Production-ready）
-**位置**: `foundation/`
+**位置**: `01-foundation/`
 
 包含客戶資料的核心資源，不可刪除重建：
 - **database.tf** - MySQL 資料庫（RDS 或 shared DB）
@@ -18,7 +52,7 @@
 - 已移除 "stg" 字眼，確保長期保存
 
 ### Layer 2: Infrastructure（穩定，可重建）
-**位置**: `infrastructure/`
+**位置**: `02-infrastructure/`
 
 Kubernetes 基礎設施：
 - **k8s.tf** - K8s namespace, ResourceQuota, LimitRange, NetworkPolicy
@@ -27,7 +61,7 @@ Kubernetes 基礎設施：
 **依賴**: Layer 1（透過 terraform_remote_state 讀取）
 
 ### Layer 3: Application（頻繁更新）
-**位置**: `application/`
+**位置**: `03-application/`
 
 應用層資源：
 - **routing.tf** - Ingress 路由
@@ -41,7 +75,7 @@ Kubernetes 基礎設施：
 ### 1. Foundation Layer（一次性，長期保留）
 
 ```bash
-cd foundation
+cd 01-foundation
 
 # 初始化（需要指定 tenant_id）
 terraform init -backend-config="key=YOUR_TENANT_ID/foundation/terraform.tfstate"
@@ -56,7 +90,7 @@ terraform apply -var-file=../example.tfvars
 ### 2. Infrastructure Layer（依賴 Foundation）
 
 ```bash
-cd infrastructure
+cd 02-infrastructure
 
 # 初始化
 terraform init -backend-config="key=YOUR_TENANT_ID/infrastructure/terraform.tfstate"
@@ -71,7 +105,7 @@ terraform apply -var-file=../example.tfvars
 ### 3. Application Layer（依賴 Foundation + Infrastructure）
 
 ```bash
-cd application
+cd 03-application
 
 # 初始化
 terraform init -backend-config="key=YOUR_TENANT_ID/application/terraform.tfstate"
@@ -129,8 +163,14 @@ terraform apply -var-file=../example.tfvars
 
 ## 注意事項
 
-1. **Backend 配置**: 由於 Terraform backend 不支援變數，需要在 `terraform init` 時使用 `-backend-config` 指定 key
-2. **依賴順序**: 必須按照 Foundation → Infrastructure → Application 的順序部署
-3. **State 讀取**: 確保上層 state 已存在，下層才能正確讀取
-4. **變數傳遞**: 某些變數（如 `k8s_resources`）只在特定層級需要，但可以安全地傳入所有層級
+1. **使用 Terragrunt**: 推薦使用 Terragrunt，它會自動處理 backend 配置和變數管理
+2. **Backend 配置**: 如果使用純 Terraform，需要在 `terraform init` 時使用 `-backend-config` 指定 key
+3. **依賴順序**: 必須按照 Foundation → Infrastructure → Application 的順序部署
+4. **State 讀取**: 確保上層 state 已存在，下層才能正確讀取
+5. **變數傳遞**: 某些變數（如 `k8s_resources`）只在特定層級需要，但可以安全地傳入所有層級
+
+## 📚 相關文件
+
+- [Terragrunt 使用指南](./TERRAGRUNT_USAGE.md) - 詳細的 Terragrunt 使用說明
+- [使用範例](./USAGE_EXAMPLES.md) - 不同場景的配置範例
 

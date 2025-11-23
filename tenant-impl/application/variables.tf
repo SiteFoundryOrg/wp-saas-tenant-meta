@@ -37,3 +37,9 @@ variable "provider_config" {
   description = "Provider connection configuration"
 }
 
+
+
+variable "bucket_name" {
+  type = string
+  description = "The name of the S3 bucket"
+}

@@ -1,10 +1,10 @@
 
 # Shared MySQL Database
 module "mysql-shared-db" {
-  count = 0
   providers = {
     mysql = mysql
   }
+  count = 0
   source    = "../../modules/storage/mysql/shared"
   tenant_id = var.tenant_config.tenant_id
   database_name = local.db_name
@@ -15,10 +15,6 @@ module "mysql-shared-db" {
 # Dedicated MySQL Database (RDS Instance)
 module "mysql-dedicated-db" {
   count = local.is_dedicated ? 1 : 0
-  
-  providers = {
-    aws = aws.tw
-  }
   source = "../../modules/storage/mysql/dedicated"
   
   tenant_id               = var.tenant_config.tenant_id
@@ -41,20 +37,3 @@ module "mysql-dedicated-db" {
   storage_encrypted      = local.dedicated_config.storage_encrypted
   kms_key_id             = local.dedicated_config.kms_key_id
 }
-
-# ------------------------------------------
-# Database Connection (統一介面)
-# ------------------------------------------
-output "database" {
-  description = "Complete database connection information (works for both shared and dedicated)"
-  value = {
-    type     = var.storage_config.db_type
-    name     = local.db_name
-    host     = local.db_host
-    port     = local.db_port
-    username = local.db_username
-    password = local.db_password
-  }
-  sensitive = true
-}
-
