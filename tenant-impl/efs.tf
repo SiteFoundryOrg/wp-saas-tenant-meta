@@ -11,8 +11,9 @@ module "tenant-efs" {
     aws = aws.tw
   }
   source = "../modules/storage/eks/efs"
-  vpc_name = var.network_config.vpc_name
-  vpc_cidr = "0.0.0.0/0"
+  vpc_id = data.aws_vpc.vpc.id
+  subnets = data.aws_subnets.subnets.ids
+  vpc_cidr = data.aws_vpc.vpc.cidr_block
   tenant_efs_name = local.tenant_efs_name
   tenant_id = var.tenant_config.tenant_id
   depends_on = [

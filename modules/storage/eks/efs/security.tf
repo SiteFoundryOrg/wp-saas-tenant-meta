@@ -3,7 +3,7 @@
 resource "aws_security_group" "efs" {
   name        = "${var.vpc_name}-efs-sg-${var.tenant_id}"
   description = "Security group for EFS mount targets"
-  vpc_id      = data.aws_vpc.vpc.id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "NFS from VPC"

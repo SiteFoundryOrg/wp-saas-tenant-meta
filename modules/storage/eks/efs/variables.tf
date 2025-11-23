@@ -1,3 +1,9 @@
+variable "vpc_id" {
+  description = "The ID of the VPC"
+  type        = string
+}
+
+
 variable "subnets" {
   description = "The IDs of the subnets"
   type        = list(string)
