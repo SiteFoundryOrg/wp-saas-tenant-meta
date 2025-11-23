@@ -1,21 +1,9 @@
-
-
-mysql-run:
-	docker run --rm --name mysql-test \
-	-e MYSQL_ROOT_PASSWORD=pass \
-	-e MYSQL_ROOT_HOST=% \
-	-p 3306:3306 \
-	-d mysql:8 
-
 apply:
-	terraform apply -var-file=example.tfvars
-
-refresh:
-	terraform apply -refresh-only -var-file=example.tfvars
-
+	cd foundation && terragrunt init && terragrunt apply
+	cd k8s && terragrunt init && terragrunt apply
+	cd application && terragrunt init && terragrunt apply
 
 destroy:
-	terraform destroy -var-file=example.tfvars
-
-clear-pv:
-	./clear-pv.sh
+	cd foundation && terragrunt init && terragrunt destroy
+	cd k8s && terragrunt init && terragrunt destroy
+	cd application && terragrunt init && terragrunt destroy

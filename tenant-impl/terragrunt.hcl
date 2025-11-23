@@ -55,7 +55,7 @@ generate "provider" {
       region = "us-east-1"
     }
 
-    # default
+    # default aws provider for tw
     provider "aws" {
       region = "ap-east-2"
     }
@@ -127,7 +127,7 @@ inputs = {
 
         # Container 最大/最小限制
         container_max_cpu    = "1000m"
-        container_max_memory = "2Gi"
+        container_max_memory = "4Gi"
         container_min_cpu    = "10m"
         container_min_memory = "32Mi"
 

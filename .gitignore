@@ -30,3 +30,11 @@ terraform.rc
 # Note: HashiCorp recommends committing .terraform.lock.hcl to ensure consistent provider versions across environments.
 # If you choose to ignore it, uncomment the following line:
 # .terraform.lock.hcl
+
+application/provider.tf
+foundation/provider.tf
+k8s/provider.tf
+
+application/backend.tf
+foundation/backend.tf
+k8s/backend.tf
