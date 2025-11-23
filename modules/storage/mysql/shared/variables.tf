@@ -21,3 +21,8 @@ variable "user_name" {
   description = "The name of the user"
   type        = string
 }
+
+variable "mysql_endpoint" {
+  description = "The endpoint of the database (host:port)"
+  type        = string
+}

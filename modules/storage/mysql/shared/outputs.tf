@@ -5,10 +5,10 @@ output "database_name" {
 
 output "database_endpoint" {
   description = "The endpoint of the database (host:port)"
-  value       = mysql_user.tenant_user.host
-}
+    value       = var.mysql_endpoint
+  }
 
 output "database_address" {
   description = "The hostname of the database"
-  value =  split(":", mysql_user.tenant_user.host)[0]
+  value =  split(":", var.mysql_endpoint)[0]
 }

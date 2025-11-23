@@ -10,6 +10,7 @@ module "mysql-shared-db" {
   database_name = local.db_name
   user_name     = local.db_username
   user_password = local.db_password
+  mysql_endpoint = var.provider_config.mysql_endpoint
 }
 
 # Dedicated MySQL Database (RDS Instance)

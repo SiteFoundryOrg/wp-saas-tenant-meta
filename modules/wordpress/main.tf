@@ -77,12 +77,18 @@ locals {
     plugin_names = local.buildin_plugin_names
   })
 
-  values_hash = sha256(local.wordpress_values)
+  values_hash = base64encode(local.wordpress_values)
+}
+
+resource "null_resource" "wordpress" {
+  triggers = {
+    values_hash = local.values_hash
+  }
 }
 
 # Deploy WordPress using Helm
 resource "helm_release" "wordpress" {
-  name       = local.release_name
+  name       = "wordpress-${lower(substr(local.values_hash, 0, 8))}"
   repository = var.helm_repository
   chart      = var.helm_chart
   version    = var.helm_chart_version
@@ -105,7 +111,13 @@ resource "helm_release" "wordpress" {
 
   # Lifecycle management
   create_namespace = false # Namespace should be created by k8s environment module
+
+  lifecycle {
+    create_before_destroy = false
+  }
 }
+
+
 
 
 
