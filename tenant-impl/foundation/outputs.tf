@@ -2,7 +2,7 @@
 output "database" {
   description = "Complete database connection information (works for both shared and dedicated)"
   value = {
-    type     = var.storage_config.db_type
+    type     = var.storage_config.is_shared ? "shared" : "dedicated"
     name     = local.db_name
     host     = local.db_host
     port     = local.db_port

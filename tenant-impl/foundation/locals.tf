@@ -1,18 +1,15 @@
 locals {
   aws_region   = "ap-east-2"
-  is_shared    = var.storage_config.db_type == "shared"
-  is_dedicated = var.storage_config.db_type == "dedicated"
+  is_shared    = var.storage_config.is_shared
 
   db_name     = "wp_${replace(var.tenant_config.tenant_id, "-", "_")}"
   db_port     = 3306
   db_username = "wp_${substr(sha256(var.tenant_config.tenant_id), 0, 28)}"
   db_password = var.storage_config.db_user_password
-  db_host = local.is_shared ? (
-    split(":", module.mysql-shared-db.database_endpoint)[0]
-    ) : (
-    module.mysql-dedicated-db[0].database_address
+  db_host = (
+    local.is_shared 
+    ? module.mysql-shared-db[0].database_address : module.mysql-dedicated-db[0].database_address
   )
-
   # ==========================================
   # Safe Config Accessors (避免 NPE)
   # ==========================================

@@ -1,10 +1,10 @@
 
 # Shared MySQL Database
 module "mysql-shared-db" {
+  count = 1
   providers = {
     mysql = mysql
   }
-  count         = 0
   source        = "../../modules/storage/mysql/shared"
   tenant_id     = var.tenant_config.tenant_id
   database_name = local.db_name
@@ -14,7 +14,7 @@ module "mysql-shared-db" {
 
 # Dedicated MySQL Database (RDS Instance)
 module "mysql-dedicated-db" {
-  count  = local.is_dedicated ? 1 : 0
+  count  = local.is_shared ? 0 : 1
   source = "../../modules/storage/mysql/dedicated"
 
   tenant_id       = var.tenant_config.tenant_id
