@@ -167,42 +167,48 @@ containerSecurityContext:
     type: "RuntimeDefault"
 
 ## Probes
-livenessProbe:
+
+# 1. 啟動檢查：確保 Nginx/PHP 起來了，且避免啟動過慢被誤殺
+# 這裡可以用 TCP Socket 檢查連接埠，最快最省資源，因為只是要確認 App 活著
+startupProbe:
   enabled: true
   httpGet:
-    path: /readme.html
+    path: /wp-login.php # 改查 PHP 頁面
     port: http
     scheme: HTTP
-  initialDelaySeconds: 120
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 6
+    httpHeaders: []
+  initialDelaySeconds: 0
+  periodSeconds: 1      # 每秒檢查
+  failureThreshold: 60  # 給它最多 60 秒的時間啟動 (避免 EFS 卡住或 PHP 初始化慢)
   successThreshold: 1
 
+# 2. 就緒檢查：確保 "能正確服務用戶" (PHP + DB 正常)
+# 必須檢查 PHP 頁面，不能查 html
 readinessProbe:
   enabled: true
   httpGet:
-    path: /readme.html
+    path: /wp-login.php # 改查 PHP 頁面
     port: http
     scheme: HTTP
     httpHeaders: []
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 6
+  initialDelaySeconds: 1 # Startup 成功後 1 秒就開始查
+  periodSeconds: 3       # 每 3 秒查一次 (比 1 秒溫和，不影響擴展體驗)
+  timeoutSeconds: 3      # PHP 處理需要一點時間，給它 3 秒
+  failureThreshold: 3    # 連續失敗 3 次 (約 9-12秒) 才切斷流量
   successThreshold: 1
 
-startupProbe:
-  enabled: false
+# 3. 存活檢查：長時間運行監控
+# 如果死當，負責重啟 Pod
+livenessProbe:
+  enabled: true
   httpGet:
-    path: /wp-login.php
+    path: /wp-login.php # 同樣檢查 PHP
     port: http
     scheme: HTTP
-    httpHeaders: []
-  initialDelaySeconds: 30
-  periodSeconds: 10
+  initialDelaySeconds: 5 # Startup 成功後 5 秒開始
+  periodSeconds: 10      # 每 10 秒查一次即可 (不用太頻繁，節省資源)
   timeoutSeconds: 5
-  failureThreshold: 6
+  failureThreshold: 3    # 連續失敗 3 次才重啟
   successThreshold: 1
 
 customLivenessProbe: {}
