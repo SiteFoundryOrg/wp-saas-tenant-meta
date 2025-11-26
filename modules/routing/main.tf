@@ -1,4 +1,10 @@
+resource "kubernetes_manifest" "middleware" {
 
+  manifest = yamldecode(templatefile("${path.module}/middleware.yaml.tpl", {
+    namespace    = var.ingress_entry.namespace
+    tenant_id    = var.tenant_id
+  }))
+}
 
 resource "kubernetes_manifest" "ingress" {
   manifest = yamldecode(templatefile("${path.module}/ingress.yaml.tpl", {
@@ -9,4 +15,6 @@ resource "kubernetes_manifest" "ingress" {
     service_name = var.ingress_entry.service_name
     service_port = var.ingress_entry.service_port
   }))
+
+  depends_on = [kubernetes_manifest.middleware]
 }

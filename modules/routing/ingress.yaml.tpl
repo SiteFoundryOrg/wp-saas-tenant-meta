@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: ${name}
   namespace: ${namespace}
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: ${namespace}-tenant-header@kubernetescrd
 spec:
   rules:
 %{ for host in hosts ~}

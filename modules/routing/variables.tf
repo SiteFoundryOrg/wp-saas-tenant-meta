@@ -1,3 +1,8 @@
+variable "tenant_id" {
+  description = "The ID of the tenant"
+  type        = string
+}
+
 
 variable "ingress_entry" {
   type = object({

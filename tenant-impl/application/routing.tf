@@ -8,5 +8,6 @@ module "wordpress-ingress" {
     service_name = "wordpress"
     service_port = 80
   }
+  tenant_id = var.tenant_config.tenant_id
 }
 
