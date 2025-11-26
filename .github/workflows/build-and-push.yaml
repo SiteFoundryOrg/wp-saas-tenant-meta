@@ -30,9 +30,11 @@ jobs:
       - name: Build Docker image
         run: |
           IMAGE_NAME=ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')/${{ env.app_name }}:latest
+          cd build
           docker build -t $IMAGE_NAME .
 
       - name: Push Docker image
         run: |
           IMAGE_NAME=ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')/${{ env.app_name }}:latest
+          cd build
           docker push $IMAGE_NAME
