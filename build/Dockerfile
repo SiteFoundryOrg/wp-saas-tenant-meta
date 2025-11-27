@@ -1,12 +1,39 @@
-# 1. 使用 Bitnami WordPress 官方映像作為基底
-FROM bitnami/wordpress:latest
+# 使用 Debian 輕量級基礎映像檔
+FROM debian:stable-slim
 
-# 2. 安裝 AWS CLI v2
-USER root
-RUN install_packages curl unzip ca-certificates && \
+# 這是主要步驟，合併成一個 RUN 層以減少最終映像檔大小
+RUN apt-get update && \
+    # 1. 安裝 kubectl 所需的依賴套件 (curl、unzip、ca-certificates、wget 等)
+    apt-get install -y apt-transport-https ca-certificates curl unzip wget gnupg && \
+    
+    # --- 開始安裝 Kubectl (Method 2: 使用 apt 套件管理工具) ---
+    # 2. 下載 Kubernetes 套件倉庫的公鑰並儲存到 /etc/apt/keyrings
+    curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg && \
+    
+    # 3. 新增 Kubernetes APT 倉庫到 sources.list.d
+    echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /' | tee /etc/apt/sources.list.d/kubernetes.list && \
+    
+    # 4. 再次更新 apt 索引，使新的倉庫生效
+    apt-get update && \
+    
+    # 5. 安裝 kubectl
+    apt-get install -y kubectl && \
+    
+    # --- 結束安裝 Kubectl ---
+    
+    # --- 開始安裝 AWS CLI v2 (使用您原有的步驟) ---
+    # 6. 下載 AWS CLI v2 安裝包
     curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
+    
+    # 7. 解壓縮
     unzip awscliv2.zip && \
+    
+    # 8. 執行安裝腳本 (預設安裝到 /usr/local/aws-cli)
     ./aws/install && \
-    rm -rf awscliv2.zip aws
-
-USER 1001
+    
+    # 9. 清理下載和解壓後的檔案
+    rm -rf awscliv2.zip aws && \
+    
+    # 10. 清理 apt 快取以減少映像檔大小
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
