@@ -23,14 +23,8 @@ AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID:-}"
 AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY:-}"
 AWS_BUCKET="${AWS_BUCKET:-}"
 AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-}"
-TENANT_ID="${TENANT_ID:-}"
 DB_NAME="${DB_NAME:-}"
 
-
-if [[ -z "$TENANT_ID" ]]; then
-    echo -e "${RED}Error: TENANT_ID environment variable must be set${NC}"
-    exit 1
-fi
 
 # Check if namespace is provided
 if [[ -z "$NAMESPACE" ]]; then
@@ -69,8 +63,7 @@ fi
 LOG_DIR="/tmp/wordpress-backup-logs"
 mkdir -p "$LOG_DIR"
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)
-TENANT_PREFIX="${TENANT_ID:-backup}"
-LOG_FILE="${LOG_DIR}/backup-${TENANT_PREFIX}-${TIMESTAMP}.log"
+LOG_FILE="${LOG_DIR}/backup-${TIMESTAMP}.log"
 
 # Function to log messages
 log_message() {
@@ -78,7 +71,6 @@ log_message() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $message" | tee -a "$LOG_FILE"
 }
 
-log_message "Starting backup process for tenant: $TENANT_PREFIX"
 log_message "Log file: $LOG_FILE"
 
 # Check if namespace exists
@@ -304,8 +296,8 @@ fi
 echo -e "${CYAN}Step 6: Uploading backup to S3 from job container...${NC}"
 log_message "Step 6: Uploading backup to S3 from job container"
 
-# Determine S3 path (use backups/tenant-id/ if tenant_id is provided, otherwise just backups/)
-S3_PATH="s3://${AWS_BUCKET}/${TENANT_ID}/backups/${BACKUP_FILENAME}"
+# Determine S3 path (use backups/)
+S3_PATH="s3://${AWS_BUCKET}/backup/${BACKUP_FILENAME}"
 log_message "S3 upload path: $S3_PATH"
 log_message "S3 Command: aws s3 cp '${LOCAL_BACKUP_FILE}' '${S3_PATH}' --region '${AWS_DEFAULT_REGION}'"
 

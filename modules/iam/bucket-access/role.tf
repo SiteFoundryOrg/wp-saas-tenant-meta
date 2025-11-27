@@ -12,7 +12,7 @@ data "aws_iam_policy_document" "tenant_s3_policy" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["${var.tenant_id}/*"]
+      values   = ["/*"]
     }
   }
 
@@ -36,7 +36,7 @@ data "aws_iam_policy_document" "tenant_s3_policy" {
       "s3:DeleteObject"
     ]
     resources = [
-      "arn:aws:s3:::${var.bucket_name}/${var.tenant_id}/*"
+      "arn:aws:s3:::${var.bucket_name}/*"
     ]
   }
 }
