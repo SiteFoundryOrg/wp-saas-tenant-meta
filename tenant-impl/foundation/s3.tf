@@ -11,6 +11,21 @@ resource "aws_s3_bucket" "s3_bucket" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "s3_bucket_lifecycle" {
+  bucket = aws_s3_bucket.s3_bucket.id
+  rule {
+    id     = "delete-backups-older-than-7-days"
+    status = "Enabled"
+
+    filter {
+      prefix = "backup/"
+    }
+    expiration {
+      days = 7
+    }
+  }
+}
+
 # S3 Bucket Access
 module "bucket-access" {
   source      = "../../modules/iam/bucket-access"
