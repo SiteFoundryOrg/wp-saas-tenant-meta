@@ -25,7 +25,7 @@ spec:
               value: "${value}"
 %{ endfor ~}
 %{ endif ~}
-            command: ["/bin/sh", "-c"]
+            command: ["/bin/bash", "-c"]
             args:
             - |
 %{ for line in split("\n", shell_script) ~}

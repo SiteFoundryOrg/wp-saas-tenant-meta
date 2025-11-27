@@ -10,9 +10,6 @@
 
 set -euo pipefail
 
-# Install AWS CLI
-apt-get update && apt-get install -y awscli
-
 # Color definitions (optimized for dark backgrounds)
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -265,23 +262,67 @@ else
     exit 1
 fi
 
-# Step 5: Upload to S3 from pod
-echo -e "${CYAN}Step 5: Uploading backup to S3...${NC}"
-log_message "Step 5: Uploading backup to S3"
+# Step 5: Copy backup file from pod to job container (worker)
+echo -e "${CYAN}Step 5: Copying backup file to job container...${NC}"
+log_message "Step 5: Copying backup file to job container"
+
+# Create local backup directory in job container
+LOCAL_BACKUP_DIR="/tmp/wordpress-backup-local"
+mkdir -p "$LOCAL_BACKUP_DIR"
+LOCAL_BACKUP_FILE="${LOCAL_BACKUP_DIR}/${BACKUP_FILENAME}"
+
+# Copy file from pod to job container
+COPY_OUTPUT=$(kubectl cp "$NAMESPACE/$POD_NAME:$POD_FINAL_BACKUP" "$LOCAL_BACKUP_FILE" 2>&1)
+COPY_EXIT_CODE=$?
+log_message "Copy command exit code: $COPY_EXIT_CODE"
+log_message "Copy output: $COPY_OUTPUT"
+
+if [[ $COPY_EXIT_CODE -eq 0 ]]; then
+    # Verify the copied file exists
+    if [[ -f "$LOCAL_BACKUP_FILE" && -s "$LOCAL_BACKUP_FILE" ]]; then
+        LOCAL_BACKUP_SIZE=$(du -h "$LOCAL_BACKUP_FILE" | cut -f1)
+        echo -e "${GREEN}✓ Successfully copied backup to job container (size: $LOCAL_BACKUP_SIZE)${NC}"
+        log_message "SUCCESS: Backup copied to job container (size: $LOCAL_BACKUP_SIZE)"
+    else
+        echo -e "${RED}✗ Copied backup file is empty or missing${NC}"
+        log_message "ERROR: Copied backup file is empty or missing"
+        kubectl exec -n "$NAMESPACE" "$POD_NAME" -- rm -rf "$POD_BACKUP_DIR" 2>>"$LOG_FILE" || true
+        rm -rf "$LOCAL_BACKUP_DIR" 2>>"$LOG_FILE" || true
+        exit 1
+    fi
+else
+    echo -e "${RED}✗ Failed to copy backup file from pod${NC}"
+    echo -e "${RED}Error output:${NC}"
+    echo "$COPY_OUTPUT"
+    log_message "ERROR: Failed to copy backup file from pod"
+    log_message "Error output: $COPY_OUTPUT"
+    kubectl exec -n "$NAMESPACE" "$POD_NAME" -- rm -rf "$POD_BACKUP_DIR" 2>>"$LOG_FILE" || true
+    exit 1
+fi
+
+# Step 6: Upload to S3 from job container (worker)
+echo -e "${CYAN}Step 6: Uploading backup to S3 from job container...${NC}"
+log_message "Step 6: Uploading backup to S3 from job container"
 
 # Determine S3 path (use backups/tenant-id/ if tenant_id is provided, otherwise just backups/)
-S3_PATH="s3://${AWS_BUCKET}/backups/${TENANT_ID}/${BACKUP_FILENAME}"
+S3_PATH="s3://${AWS_BUCKET}/${TENANT_ID}/backups/${BACKUP_FILENAME}"
 log_message "S3 upload path: $S3_PATH"
-# Upload using AWS CLI from within the pod
-UPLOAD_OUTPUT=$(kubectl exec -n "$NAMESPACE" "$POD_NAME" -- sh -c "
-    export AWS_ACCESS_KEY_ID='$AWS_ACCESS_KEY_ID'
-    export AWS_SECRET_ACCESS_KEY='$AWS_SECRET_ACCESS_KEY'
-    export AWS_DEFAULT_REGION='$AWS_DEFAULT_REGION'
-    aws s3 cp '$POD_FINAL_BACKUP' '$S3_PATH' --region '$AWS_DEFAULT_REGION' 2>&1
-")
-UPLOAD_EXIT_CODE=$?
-log_message "S3 upload command exit code: $UPLOAD_EXIT_CODE"
-log_message "S3 upload output: $UPLOAD_OUTPUT"
+log_message "S3 Command: aws s3 cp '${LOCAL_BACKUP_FILE}' '${S3_PATH}' --region '${AWS_DEFAULT_REGION}'"
+
+# Upload using AWS CLI from job container (worker has AWS CLI)
+export AWS_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID"
+export AWS_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY"
+export AWS_DEFAULT_REGION="$AWS_DEFAULT_REGION"
+
+# Execute AWS CLI command - output goes directly to stdout/stderr so errors are immediately visible
+echo -e "${CYAN}Uploading to S3: $S3_PATH${NC}"
+log_message "Uploading to S3: $S3_PATH"
+log_message "S3 Command: aws s3 cp '$LOCAL_BACKUP_FILE' '$S3_PATH' --region '$AWS_DEFAULT_REGION'"
+
+# Execute command directly (not in subshell) so errors are immediately visible
+# Use tee to both display and log the output
+aws s3 cp "$LOCAL_BACKUP_FILE" "$S3_PATH" --region "$AWS_DEFAULT_REGION" 2>&1 | tee -a "$LOG_FILE"
+UPLOAD_EXIT_CODE=${PIPESTATUS[0]}
 
 if [[ $UPLOAD_EXIT_CODE -eq 0 ]]; then
     echo -e "${GREEN}✓ Successfully uploaded backup to S3${NC}"
@@ -289,39 +330,54 @@ if [[ $UPLOAD_EXIT_CODE -eq 0 ]]; then
     log_message "SUCCESS: Backup uploaded to S3 successfully"
     log_message "S3 Path: $S3_PATH"
 else
-    echo -e "${RED}✗ Failed to upload backup to S3${NC}"
-    echo -e "${RED}Error output:${NC}"
-    echo "$UPLOAD_OUTPUT"
-    log_message "ERROR: Failed to upload backup to S3"
-    log_message "Error output: $UPLOAD_OUTPUT"
+    echo -e "${RED}✗ Failed to upload backup to S3 (exit code: $UPLOAD_EXIT_CODE)${NC}"
+    log_message "ERROR: Failed to upload backup to S3 (exit code: $UPLOAD_EXIT_CODE)"
     kubectl exec -n "$NAMESPACE" "$POD_NAME" -- rm -rf "$POD_BACKUP_DIR" 2>>"$LOG_FILE" || true
+    rm -rf "$LOCAL_BACKUP_DIR" 2>>"$LOG_FILE" || true
     exit 1
 fi
 
-# Step 6: Clean up temporary files in pod
-echo -e "${CYAN}Step 6: Cleaning up temporary files...${NC}"
-log_message "Step 6: Cleaning up temporary files"
-CLEANUP_OUTPUT=$(kubectl exec -n "$NAMESPACE" "$POD_NAME" -- rm -rf "$POD_BACKUP_DIR" 2>&1)
-CLEANUP_EXIT_CODE=$?
-log_message "Cleanup command exit code: $CLEANUP_EXIT_CODE"
-log_message "Cleanup output: $CLEANUP_OUTPUT"
+# Step 7: Clean up temporary files
+echo -e "${CYAN}Step 7: Cleaning up temporary files...${NC}"
+log_message "Step 7: Cleaning up temporary files"
 
-if [[ $CLEANUP_EXIT_CODE -eq 0 ]]; then
-    echo -e "${GREEN}✓ Cleaned up temporary files${NC}"
-    log_message "SUCCESS: Cleaned up temporary files"
+# Clean up files in WordPress pod
+POD_CLEANUP_OUTPUT=$(kubectl exec -n "$NAMESPACE" "$POD_NAME" -- rm -rf "$POD_BACKUP_DIR" 2>&1)
+POD_CLEANUP_EXIT_CODE=$?
+log_message "Pod cleanup command exit code: $POD_CLEANUP_EXIT_CODE"
+log_message "Pod cleanup output: $POD_CLEANUP_OUTPUT"
+
+if [[ $POD_CLEANUP_EXIT_CODE -eq 0 ]]; then
+    echo -e "${GREEN}✓ Cleaned up temporary files in WordPress pod${NC}"
+    log_message "SUCCESS: Cleaned up temporary files in WordPress pod"
 else
-    echo -e "${YELLOW}Warning: Failed to clean up temporary files in pod${NC}"
-    log_message "WARNING: Failed to clean up temporary files in pod"
-    log_message "Cleanup error: $CLEANUP_OUTPUT"
+    echo -e "${YELLOW}Warning: Failed to clean up temporary files in WordPress pod${NC}"
+    log_message "WARNING: Failed to clean up temporary files in WordPress pod"
+    log_message "Pod cleanup error: $POD_CLEANUP_OUTPUT"
+fi
+
+# Clean up files in job container (worker)
+LOCAL_CLEANUP_OUTPUT=$(rm -rf "$LOCAL_BACKUP_DIR" 2>&1)
+LOCAL_CLEANUP_EXIT_CODE=$?
+log_message "Local cleanup command exit code: $LOCAL_CLEANUP_EXIT_CODE"
+log_message "Local cleanup output: $LOCAL_CLEANUP_OUTPUT"
+
+if [[ $LOCAL_CLEANUP_EXIT_CODE -eq 0 ]]; then
+    echo -e "${GREEN}✓ Cleaned up temporary files in job container${NC}"
+    log_message "SUCCESS: Cleaned up temporary files in job container"
+else
+    echo -e "${YELLOW}Warning: Failed to clean up temporary files in job container${NC}"
+    log_message "WARNING: Failed to clean up temporary files in job container"
+    log_message "Local cleanup error: $LOCAL_CLEANUP_OUTPUT"
 fi
 
 echo ""
 echo -e "${GREEN}✓ Backup completed successfully!${NC}"
 echo -e "${GREEN}  Backup file: $BACKUP_FILENAME${NC}"
 echo -e "${GREEN}  S3 Location: $S3_PATH${NC}"
-echo -e "${GREEN}  Total size: $BACKUP_SIZE${NC}"
+echo -e "${GREEN}  Total size: $LOCAL_BACKUP_SIZE${NC}"
 echo -e "${GREEN}  Log file: $LOG_FILE${NC}"
 log_message "Backup completed successfully!"
 log_message "Backup file: $BACKUP_FILENAME"
 log_message "S3 Location: $S3_PATH"
-log_message "Total size: $BACKUP_SIZE"
+log_message "Total size: $LOCAL_BACKUP_SIZE"

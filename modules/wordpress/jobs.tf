@@ -1,5 +1,7 @@
 
-
+locals {
+  job_runner_image = "ghcr.io/sitefoundryorg/wordpress-job-runner"
+}
 module "install-wp-plugins" {
   source               = "../k8s/job"
   name                 = "install-wp-plugins-${substr(var.tenant_id, 0, 8)}"
@@ -7,7 +9,7 @@ module "install-wp-plugins" {
   service_account_name = local.service_account_name
   schedule             = "0 0 * * *"
   container_name       = "install-wp-plugins"
-  image                = "bitnami/kubectl:latest"
+  image                = local.job_runner_image
   shell_script_path    = "${path.module}/install-wp-plugins.sh"
   env = {
     NAMESPACE    = var.namespace
@@ -26,7 +28,7 @@ module "inject-s3-credentials" {
   service_account_name = local.service_account_name
   schedule             = "0 0 * * *"
   container_name       = "inject-s3-credentials"
-  image                = "bitnami/kubectl:latest"
+  image                = local.job_runner_image
   shell_script_path    = "${path.module}/inject-s3-credentials.sh"
   env = {
     NAMESPACE             = var.namespace
@@ -48,7 +50,7 @@ module "backup" {
   service_account_name = local.service_account_name
   schedule             = "0 0 * * *"
   container_name       = "backup"
-  image                = "bitnami/kubectl:latest"
+  image                = local.job_runner_image
   shell_script_path    = "${path.module}/backup.sh"
 
   env = {
