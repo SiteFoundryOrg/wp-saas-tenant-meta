@@ -41,13 +41,17 @@ RUN apt-get update && \
     kubectl version --client && \
     aws --version && \
     bash --version && \
+    # 驗證 kubectl 在 PATH 中
+    which kubectl && \
+    # 驗證 kubectl 可執行
+    kubectl --help > /dev/null && \
     
     # 12. 清理 apt 快取以減少映像檔大小
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
 # 確保 bash 是預設 shell
-SHELL ["/bin/sh", "-c"]
+SHELL ["/bin/bash", "-c"]
 
-# 驗證 kubectl 和 aws cli 在 PATH 中
+# 確保 kubectl 和 aws cli 在 PATH 中
 ENV PATH="/usr/local/bin:/usr/bin:/bin:/usr/local/aws-cli/bin:${PATH}"
