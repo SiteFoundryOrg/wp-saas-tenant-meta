@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - aws-cli-kubectl-compsite-image
 
 env:
   app_name: wordpress-job-runner
