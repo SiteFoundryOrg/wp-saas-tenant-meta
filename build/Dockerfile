@@ -38,7 +38,7 @@ RUN apt-get update && \
     rm -rf awscliv2.zip aws && \
     
     # 11. 驗證安裝
-    kubectl version --client --short && \
+    kubectl version --client && \
     aws --version && \
     bash --version && \
     
