@@ -3,7 +3,7 @@ resource "aws_efs_mount_target" "efs_mount_targets" {
   for_each        = toset(var.subnets)
   file_system_id  = aws_efs_file_system.tenant_efs.id
   subnet_id       = each.value
-  security_groups = [aws_security_group.efs.id]
+  security_groups = toset([aws_security_group.efs.id])
 
   depends_on = [
     aws_efs_file_system.tenant_efs,
