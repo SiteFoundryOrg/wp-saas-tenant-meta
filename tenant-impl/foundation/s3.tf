@@ -1,6 +1,7 @@
 locals {
   # 移除 "stg"，改為通用命名
   s3_bucket_name = "wp-saas-tenant-media-store-${substr(var.tenant_config.tenant_id, 0, 6)}"
+  number_of_days = 14
 }
 
 resource "aws_s3_bucket" "s3_bucket" {
@@ -14,14 +15,14 @@ resource "aws_s3_bucket" "s3_bucket" {
 resource "aws_s3_bucket_lifecycle_configuration" "s3_bucket_lifecycle" {
   bucket = aws_s3_bucket.s3_bucket.id
   rule {
-    id     = "delete-backups-older-than-7-days"
+    id     = "delete-backups-older-than-${local.number_of_days}-days"
     status = "Enabled"
 
     filter {
       prefix = "backup/"
     }
     expiration {
-      days = 7
+      days = local.number_of_days
     }
   }
 }
