@@ -4,7 +4,7 @@
 
 locals {
   release_name         = "wordpress-${var.tenant_id}"
-  buildin_plugin_names = "amazon-s3-and-cloudfront w3-total-cache"
+  buildin_plugin_names = "w3-total-cache"
   # Render the values.yaml template with all tenant-specific variables
   wordpress_values = templatefile("${path.module}/values.yaml.tpl", {
     replica_count = var.enable_ha ? 2 : 1
@@ -75,6 +75,12 @@ locals {
 
     # Plugin Installation
     plugin_names = local.buildin_plugin_names
+
+    # S3
+    s3_access_key_id = var.s3_access_key_id
+    s3_secret_access_key = var.s3_secret_access_key
+    s3_bucket = var.s3_bucket
+    s3_default_region = var.s3_default_region
   })
 
   values_hash = sha256(local.wordpress_values)

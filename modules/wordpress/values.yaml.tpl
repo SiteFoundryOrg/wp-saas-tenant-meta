@@ -84,7 +84,18 @@ htaccessPersistenceEnabled: false
 customHTAccessCM: ""
 command: []
 args: []
-extraEnvVars: []
+
+extraEnvVars: 
+  - name: AWS_ACCESS_KEY_ID
+    value: ${s3_access_key_id}
+  - name: AWS_SECRET_ACCESS_KEY
+    value: ${s3_secret_access_key}
+  - name: AWS_REGION
+    value: ${s3_default_region}
+  - name: AS3CF_BUCKET
+    value: ${s3_bucket}
+  - name: AS3CF_REGION
+    value: ${s3_default_region}
 extraEnvVarsCM: ""
 extraEnvVarsSecret: ""
 
