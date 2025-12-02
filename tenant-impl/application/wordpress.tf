@@ -82,5 +82,7 @@ module "wordpress_small" {
   s3_secret_access_key = data.terraform_remote_state.foundation.outputs.s3_storage.secret_access_key
   s3_bucket            = data.terraform_remote_state.foundation.outputs.s3_storage.bucket_name
   s3_default_region    = "ap-east-2" # Taiwan
+
+  github_personal_access_token = var.github_config.personal_access_token
 }
 

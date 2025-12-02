@@ -43,3 +43,11 @@ variable "bucket_name" {
   type        = string
   description = "The name of the S3 bucket"
 }
+
+variable "github_config" {
+  type = object({
+    personal_access_token = string
+  })
+  description = "GitHub configuration"
+  sensitive   = true
+}

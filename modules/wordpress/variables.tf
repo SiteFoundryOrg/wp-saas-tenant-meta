@@ -422,3 +422,13 @@ variable "s3_default_region" {
   description = "S3 default region"
   type        = string
 }
+
+# ==========================================
+# GitHub Configuration
+# ==========================================
+
+variable "github_personal_access_token" {
+  description = "GitHub Personal Access Token for downloading private releases"
+  type        = string
+  sensitive   = true
+}
