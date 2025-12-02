@@ -1,6 +1,12 @@
 locals {
   tenant_id = "1afcbad5-69b4-4055-9e0b-9dffa156aa23"
   bucket_name = "wp-saas-tenant-terraform-state"
+  tags = {
+    Project     = "WordPress SaaS"
+    Environment = "production"
+    ManagedBy   = "Terraform"
+    TenantId    = local.tenant_id
+  }
 }
 
 
@@ -31,7 +37,7 @@ generate "provider" {
       required_providers {
         aws = {
           source  = "hashicorp/aws"
-          version = "~> 6.0"
+          version = "~>6.0.0"
         }
 
         mysql = {
@@ -152,12 +158,10 @@ inputs = {
       }
 
       storage_config = {
-        db_type              = "shared"
-
-        db_type             = "dedicated"
+        is_shared              = true
         db_user_password = "YourSecurePassword123!"
         dedicated_db_config = {
-          vpc_name                = "stg-wp-saas-vpc"
+          vpc_name                = "wp-saas-vpc"
           instance_class          = "db.t3.small"
           allocated_storage       = 20
           max_allocated_storage   = 100
@@ -169,31 +173,31 @@ inputs = {
         publicly_accessible     = false
         storage_encrypted       = true
         kms_key_id              = null  # 或指定 KMS key ARN
-        # tags = {
-        #   Project     = "WordPress SaaS"
-        #   Environment = "production"
-        # }
       }
       
     }
 
     network_config = {
-      vpc_name = "stg-wp-saas-vpc"
+      vpc_name = "wp-saas-vpc"
     }
 
     # Provider 配置
     provider_config = {
-      aws_region       = "us-east-1"
-      mysql_endpoint   = "localhost:3306"
-      mysql_username   = "root"
-      mysql_password   = "pass"
+      mysql_endpoint   = "wp-saas-master-db.chmqkeqwg7a5.ap-east-2.rds.amazonaws.com:3306"
+      mysql_username   = "admin"
+      mysql_password   = "vjExGMJ6byMABypVlD1IwDX8ETSpcZCl"
       kube_config_path = "~/.kube/wp-saas"
     }
 
 
     routing_config = {
-      domain = "wp.stg.ainfolink.net"
-      customers_domain = "yuchi-shop.devcloudhub.org"
+      domain = "wp.ainfolink.net"
+      customers_domain = "site.devcloudhub.org"
+    }
+
+
+    github_config = {
+      personal_access_token = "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"
     }
 
 }

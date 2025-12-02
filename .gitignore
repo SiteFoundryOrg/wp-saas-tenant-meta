@@ -38,3 +38,4 @@ terraform.rc
 **/application/backend.tf
 **/foundation/backend.tf
 **/k8s/backend.tf
+**/*.md

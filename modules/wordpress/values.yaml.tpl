@@ -96,6 +96,10 @@ extraEnvVars:
     value: ${s3_bucket}
   - name: AS3CF_REGION
     value: ${s3_default_region}
+  - name: WP_REDIS_HOST
+    value: ${cache_host}
+  - name: WP_REDIS_PORT
+    value: "${cache_port}"
 extraEnvVarsCM: ""
 extraEnvVarsSecret: ""
 

@@ -4,7 +4,17 @@
 
 locals {
   release_name         = "wordpress-${var.tenant_id}"
-  buildin_plugin_names = "w3-total-cache"
+  buildin_plugin_names = "redis-cache"
+}
+
+
+module "redis_cache_server" {
+  source = "./redis"
+  tenant_id = var.tenant_id
+  namespace = var.namespace
+}
+
+locals {
   # Render the values.yaml template with all tenant-specific variables
   wordpress_values = templatefile("${path.module}/values.yaml.tpl", {
     replica_count = var.enable_ha ? 2 : 1
@@ -81,6 +91,10 @@ locals {
     s3_secret_access_key = var.s3_secret_access_key
     s3_bucket = var.s3_bucket
     s3_default_region = var.s3_default_region
+
+    # cache
+    cache_host = module.redis_cache_server.redis_service_name
+    cache_port = module.redis_cache_server.redis_service_port
   })
 
   values_hash = sha256(local.wordpress_values)
@@ -91,6 +105,8 @@ resource "null_resource" "wordpress" {
     values_hash = local.values_hash
   }
 }
+
+
 
 # Deploy WordPress using Helm
 resource "helm_release" "wordpress" {
