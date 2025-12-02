@@ -328,8 +328,11 @@ else
     exit 1
 fi
 
-# Extract the plugin in WordPress pod using copied unzip
-EXTRACT_OUTPUT=$(kubectl exec -n "$NAMESPACE" "$POD_NAME" -- "$POD_UNZIP_PATH" -q "$POD_ZIP_PATH" -d "$POD_EXTRACT_DIR" 2>&1)
+# Clean the extraction directory first to avoid overwrite prompts
+kubectl exec -n "$NAMESPACE" "$POD_NAME" -- rm -rf "$POD_EXTRACT_DIR"/* 2>>"$LOG_FILE" || true
+
+# Extract the plugin in WordPress pod using copied unzip with overwrite flag
+EXTRACT_OUTPUT=$(kubectl exec -n "$NAMESPACE" "$POD_NAME" -- "$POD_UNZIP_PATH" -o -q "$POD_ZIP_PATH" -d "$POD_EXTRACT_DIR" 2>&1)
 EXTRACT_EXIT_CODE=$?
 
 if [[ $EXTRACT_EXIT_CODE -eq 0 ]]; then
