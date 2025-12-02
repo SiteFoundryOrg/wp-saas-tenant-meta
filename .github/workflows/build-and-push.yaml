@@ -2,9 +2,8 @@ name: Build and Push Docker Image to GHCR
 
 on:
   push:
-    branches:
-      - main
-      - aws-cli-kubectl-compsite-image
+    branches: [ main, media-offload ]
+  workflow_dispatch:
 
 env:
   app_name: wordpress-job-runner
