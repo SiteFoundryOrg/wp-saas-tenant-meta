@@ -2,24 +2,7 @@
 locals {
   job_runner_image = "ghcr.io/sitefoundryorg/wordpress-job-runner"
 }
-module "install-wp-plugins" {
-  source               = "../k8s/job"
-  name                 = "install-wp-plugins-${substr(var.tenant_id, 0, 8)}"
-  namespace            = var.namespace
-  service_account_name = local.service_account_name
-  schedule             = "0 0 * * *"
-  container_name       = "install-wp-plugins"
-  image                = local.job_runner_image
-  shell_script_path    = "${path.module}/install-wp-plugins.sh"
-  env = {
-    NAMESPACE    = var.namespace
-    PLUGIN_NAMES = local.buildin_plugin_names
-  }
 
-  depends_on = [
-    kubernetes_service_account.wp_k8s_operator
-  ]
-}
 
 
 module "backup" {
@@ -56,6 +39,7 @@ module "install-must-use-plugins" {
   env = {
     NAMESPACE                     = var.namespace
     GITHUB_PERSONAL_ACCESS_TOKEN = var.github_personal_access_token
+    REDIS_HOST                    = module.redis_cache_server.redis_service_name
   }
   depends_on = [
     kubernetes_service_account.wp_k8s_operator

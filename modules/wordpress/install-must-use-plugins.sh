@@ -22,6 +22,7 @@ echo -e "${CYAN}Starting WordPress S3 Offload Media plugin installation and acti
 # Read configuration from environment variables
 NAMESPACE="${NAMESPACE:-}"
 GITHUB_PERSONAL_ACCESS_TOKEN="${GITHUB_PERSONAL_ACCESS_TOKEN:-}"
+REDIS_HOST="${REDIS_HOST:-}"
 
 # Check if namespace is provided
 if [[ -z "$NAMESPACE" ]]; then
@@ -32,6 +33,12 @@ fi
 # Check if GitHub token is provided
 if [[ -z "$GITHUB_PERSONAL_ACCESS_TOKEN" ]]; then
     echo -e "${RED}Error: GITHUB_PERSONAL_ACCESS_TOKEN environment variable must be set${NC}"
+    exit 1
+fi
+
+# Check if Redis host is provided
+if [[ -z "$REDIS_HOST" ]]; then
+    echo -e "${RED}Error: REDIS_HOST environment variable must be set${NC}"
     exit 1
 fi
 
@@ -154,6 +161,78 @@ else
     log_message "ERROR: Failed to create plugins directory in pod"
     exit 1
 fi
+
+
+# install redis cache plugin
+install_and_activate_redis_plugin() {
+    local plugin_name="redis-cache"
+    local plugin_slug="redis-cache"
+    
+    echo -e "${CYAN}Installing and activating Redis Cache plugin...${NC}"
+    log_message "Installing and activating Redis Cache plugin"
+    
+    # Check if plugin is already activated
+    if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin is-active "$plugin_slug" --allow-root 2>>"$LOG_FILE"; then
+        echo -e "${GREEN}✓ Redis Cache plugin is already activated${NC}"
+        log_message "SUCCESS: Redis Cache plugin is already activated"
+        return 0
+    fi
+    
+    # Check if plugin is already installed
+    if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin is-installed "$plugin_slug" --allow-root 2>>"$LOG_FILE"; then
+        echo -e "${YELLOW}Plugin is installed but not activated, activating...${NC}"
+        log_message "Plugin is installed but not activated, activating..."
+        
+        # Activate the plugin
+        if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin activate "$plugin_slug" --allow-root 2>>"$LOG_FILE"; then
+            echo -e "${GREEN}✓ Redis Cache plugin activated successfully${NC}"
+            log_message "SUCCESS: Redis Cache plugin activated successfully"
+            return 0
+        else
+            echo -e "${RED}✗ Failed to activate Redis Cache plugin${NC}"
+            log_message "ERROR: Failed to activate Redis Cache plugin"
+            return 1
+        fi
+    fi
+    
+    # Plugin is not installed, install it
+    echo -e "${CYAN}Installing Redis Cache plugin from WordPress.org...${NC}"
+    log_message "Installing Redis Cache plugin from WordPress.org"
+    
+    if kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp plugin install "$plugin_slug" --activate --allow-root 2>>"$LOG_FILE"; then
+        echo -e "${GREEN}✓ Redis Cache plugin installed and activated successfully${NC}"
+        log_message "SUCCESS: Redis Cache plugin installed and activated successfully"
+        return 0
+    else
+        echo -e "${RED}✗ Failed to install Redis Cache plugin${NC}"
+        log_message "ERROR: Failed to install Redis Cache plugin"
+        return 1
+    fi
+}
+
+set_permission_for_php_config() {
+    echo -e "${CYAN}Setting permission for PHP config...${NC}"
+    log_message "Setting permission for PHP config"
+    kubectl exec -n "$NAMESPACE" "$POD_NAME" -- chmod 644 /bitnami/wordpress/wp-config.php 2>>"$LOG_FILE"
+    echo -e "${GREEN}✓ Permission for PHP config set successfully${NC}"
+    log_message "SUCCESS: Permission for PHP config set successfully"
+}
+
+set_redis_host_var() {
+    echo -e "${CYAN}Setting Redis host variable...${NC}"
+    log_message "Setting Redis host variable"
+    kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp config set WP_REDIS_HOST "$REDIS_HOST" --allow-root 2>>"$LOG_FILE"
+    echo -e "${GREEN}✓ Redis host variable set successfully${NC}"
+    log_message "SUCCESS: Redis host variable set successfully"
+}
+
+set_permission_for_php_config
+# Call the function to install and activate Redis Cache plugin
+install_and_activate_redis_plugin
+# set redis host var
+set_redis_host_var
+
+
 
 # check if the plugin is already activated
 log_message "Checking if the plugin is already activated"
@@ -460,6 +539,9 @@ else
     log_message "WARNING: Failed to clean up temporary files in job container"
     log_message "Local cleanup error: $LOCAL_CLEANUP_OUTPUT"
 fi
+
+
+
 
 echo ""
 echo -e "${GREEN}✓ WordPress S3 Offload Media plugin installation completed successfully!${NC}"

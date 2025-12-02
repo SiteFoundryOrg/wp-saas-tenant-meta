@@ -124,7 +124,9 @@ clear_wordpress_cache() {
     fi
 
     info_message "[INFO] Clearing WordPress cache in pod '$pod_name'..."
-    
+
+    kubectl exec -n "$namespace" "$pod_name" -- wp cache flush 2>>"$LOG_FILE"
+    success_message "WordPress cache flushed successfully"
     # Clear wp-content/cache directory
     kubectl exec -n "$namespace" "$pod_name" -- sh -c \
         'CACHE_DIR="/bitnami/wordpress/wp-content/cache"
