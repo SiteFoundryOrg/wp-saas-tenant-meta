@@ -13,10 +13,6 @@
  * @param array|string $plugins Array of plugin paths or a single plugin path.
  */
 function protect_plugins_from_deactivation( $plugins ) {
-    if ( !is_array($plugins) ) {
-        $plugins = [$plugins];
-    }
-
     add_filter( 'plugin_action_links', function($actions, $plugin_file) use ($plugins) {
         if ( in_array( $plugin_file, $plugins, true ) ) {
             if ( isset($actions['deactivate']) ) {
