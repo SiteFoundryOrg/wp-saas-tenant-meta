@@ -302,7 +302,6 @@ disable_wp_updates() {
     log_message "Disabling WP updates"
     kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp config set AUTOMATIC_UPDATER_DISABLED true --raw --type=constant
     kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp config set WP_AUTO_UPDATE_CORE false --raw --type=constant
-    kubectl exec -n "$NAMESPACE" "$POD_NAME" -- wp config set DISALLOW_FILE_MODS true --raw --type=constant
     echo -e "${GREEN}✓ WP updates disabled successfully${NC}"
     log_message "SUCCESS: WP updates disabled successfully"
 }
