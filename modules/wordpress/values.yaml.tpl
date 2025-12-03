@@ -384,20 +384,6 @@ externalDatabase:
   database: ${db_name}
   existingSecret: ""
 
-## Memcached Configuration
-memcached:
-  enabled: ${memcached_enabled}
-  auth:
-    enabled: false
-    username: ""
-    password: ""
-    existingPasswordSecret: ""
-  service:
-    port: 11211
-  resourcesPreset: "nano"
-  resources: {}
-  fips:
-    openssl: ""
 
 externalCache:
   host: ${cache_host}

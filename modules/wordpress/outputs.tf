@@ -43,17 +43,6 @@ output "resource_configuration" {
   }
 }
 
-output "feature_flags" {
-  description = "Enabled features"
-  value = {
-    cache_enabled       = var.enable_cache
-    multisite_enabled   = var.multisite_enabled
-    memcached_enabled   = var.memcached_enabled
-    metrics_enabled     = var.metrics_enabled
-    autoscaling_enabled = var.autoscaling_enabled
-  }
-}
-
 output "database_connection" {
   description = "Database connection information (sensitive)"
   value = {

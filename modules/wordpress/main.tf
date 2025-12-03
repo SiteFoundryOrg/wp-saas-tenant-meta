@@ -66,7 +66,6 @@ locals {
     smtp_from_name  = var.smtp_from_name
 
     # Caching
-    memcached_enabled = var.memcached_enabled
     cache_host        = var.cache_host
     cache_port        = var.cache_port
 

@@ -43,7 +43,6 @@ module "wordpress_small" {
   multisite_enabled      = false
   multisite_host         = ""
   multisite_network_type = "subdomain"
-  memcached_enabled      = false
 
   db_host     = data.terraform_remote_state.foundation.outputs.database.host
   db_port     = data.terraform_remote_state.foundation.outputs.database.port
