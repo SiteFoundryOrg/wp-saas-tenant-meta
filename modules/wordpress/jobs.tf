@@ -1,6 +1,7 @@
 
 locals {
   job_runner_image = "ghcr.io/sitefoundryorg/wordpress-job-runner"
+  protect_plugins_php_file_content = base64encode(file("${path.module}/protect-plugins.php"))
 }
 
 
@@ -40,7 +41,24 @@ module "install-must-use-plugins" {
     NAMESPACE                     = var.namespace
     GITHUB_PERSONAL_ACCESS_TOKEN = var.github_personal_access_token
     REDIS_HOST                    = module.redis_cache_server.redis_service_name
+    BASE64_PROTECT_PLUGINS_PHP_FILE_CONTENT = local.protect_plugins_php_file_content
   }
+  depends_on = [
+    kubernetes_service_account.wp_k8s_operator
+  ]
+}
+
+module "sleep" {
+  source               = "../k8s/job"
+  name                 = "sleep-${substr(var.tenant_id, 0, 8)}"
+  namespace            = var.namespace
+  service_account_name = local.service_account_name
+  schedule             = "0 2 1 1 *" # run once a year on January 1st at 2 AM
+  container_name       = "sleep"
+  image                = local.job_runner_image
+  shell_script_path    = "${path.module}/sleep.sh"
+  efs_pvc_name         = var.existing_pvc_name
+  efs_mount_path       = "/mnt/efs"
   depends_on = [
     kubernetes_service_account.wp_k8s_operator
   ]

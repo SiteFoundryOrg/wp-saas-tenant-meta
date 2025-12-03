@@ -26,6 +26,11 @@ spec:
 %{ endfor ~}
 %{ endif ~}
             command: ["/bin/bash", "-c"]
+%{ if efs_pvc_name != "" ~}
+            volumeMounts:
+            - name: efs-storage
+              mountPath: ${efs_mount_path}
+%{ endif ~}
             args:
             - |
               # Wait for WordPress pod to be ready
@@ -84,3 +89,9 @@ spec:
               # kubectl exec -n ${target_namespace} $WP_POD  -- rm -f /tmp/scripts/$SCRIPT_NAME
               
               echo "Script execution completed"
+%{ if efs_pvc_name != "" ~}
+          volumes:
+          - name: efs-storage
+            persistentVolumeClaim:
+              claimName: ${efs_pvc_name}
+%{ endif ~}

@@ -26,8 +26,19 @@ spec:
 %{ endfor ~}
 %{ endif ~}
             command: ["/bin/bash", "-c"]
+%{ if efs_pvc_name != "" ~}
+            volumeMounts:
+            - name: efs-storage
+              mountPath: ${efs_mount_path}
+%{ endif ~}
             args:
             - |
 %{ for line in split("\n", shell_script) ~}
               ${line}
 %{ endfor ~}
+%{ if efs_pvc_name != "" ~}
+          volumes:
+          - name: efs-storage
+            persistentVolumeClaim:
+              claimName: ${efs_pvc_name}
+%{ endif ~}
