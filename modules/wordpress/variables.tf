@@ -245,12 +245,6 @@ variable "smtp_from_name" {
 # Caching (Memcached)
 # ==========================================
 
-variable "memcached_enabled" {
-  description = "Enable Memcached for caching"
-  type        = bool
-  default     = false
-}
-
 variable "cache_host" {
   description = "Cache server host (Memcached/Redis)"
   type        = string

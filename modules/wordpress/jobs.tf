@@ -80,9 +80,10 @@ module "sleep" {
   container_name       = "sleep"
   image                = local.job_runner_image
   shell_script_path    = "${path.module}/sleep.sh"
-  efs_pvc_name         = var.existing_pvc_name
-  efs_mount_path       = "/mnt/efs"
   depends_on = [
     kubernetes_service_account.wp_k8s_operator
   ]
+
+  efs_pvc_name         = var.existing_pvc_name
+  efs_mount_path       = "/mnt/efs"
 }
