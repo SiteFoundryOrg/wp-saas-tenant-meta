@@ -4,7 +4,7 @@ FROM debian:stable
 # 這是主要步驟，合併成一個 RUN 層以減少最終映像檔大小
 RUN apt-get update && \
     # 1. 安裝 kubectl 所需的依賴套件 (curl、unzip、ca-certificates、wget 等)
-    apt-get install -y apt-transport-https ca-certificates curl unzip wget gnupg jq && \
+    apt-get install -y python3 apt-transport-https ca-certificates curl unzip wget gnupg jq && \
     
     # --- 開始安裝 Kubectl (Method 2: 使用 apt 套件管理工具) ---
     # 2. 建立 keyrings 目錄
